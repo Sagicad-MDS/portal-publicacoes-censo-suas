@@ -1,0 +1,675 @@
+```{r}
+source("_setup.R")
+source("_funcoes.R")
+source("_gerh.R")
+source("_gmrh.R")
+source("_crasrh.R")
+source("_creasrh.R")
+source("_cpoprh.R")
+source("_gm.R")
+```
+
+# Gestão do Trabalho e Recursos Humanos no SUAS
+
+A qualidade da oferta de serviços, programas e benefícios da Assistência Social está diretamente ligada a uma adequada gestão do trabalho no âmbito do SUAS. O dimensionamento das equipes, a capacitação das trabalhadoras e dos trabalhadores e a estruturação das condições de trabalho são fundamentais nesse sentido. Um importante normativo para a gestão do trabalho é a [Norma Operacional Básica de Recursos Humanos do SUAS (NOB-RH/SUAS)](https://www.mds.gov.br/webarquivos/publicacao/assistencia_social/Normativas/NOB-RH_SUAS_Anotada_Comentada.pdf), que traz orientações e diretrizes, além de detalhamentos importantes sobre as equipes de referência, planos de carreira, cargos e salários, cofinanciamento, educação permanente, entre outros aspectos relevantes. A [NOB SUAS 2012](https://www.mds.gov.br/webarquivos/public/NOBSUAS_2012.pdf) em seu Capítulo VIII também trata da Gestão do Trabalho no SUAS no âmbito da União, dos estados, do Distrito Federal e dos municípios.
+
+Este capítulo apresenta um panorama geral da situação das trabalhadoras e dos trabalhadores do SUAS, tanto nas unidades da Assistência Social quanto nas gestões municipais e estaduais, apresentando informações sobre quantitativo, tipo de vínculo trabalhista, escolaridade, entre outros aspectos referentes à gestão do trabalho e sua evolução ao longo dos anos.
+
+## Evolução na quantidade de trabalhadoras e trabalhadores, tipo de vínculo e escolaridade no orgão gestor
+
+Houve uma mudança em 2018 na forma de coleta dos dados das trabalhadoras e trabalhadores nos órgãos gestores. Até 2017 os dados eram coletados de forma agregada (números referentes ao conjunto de trabalhadoras e trabalhadores), e a partir de 2018 passaram a ser coletados dados individuais de cada trabalhadora e trabalhador. Se percebe um impacto significativo dessa mudança nos números obtidos, por isso serão apresentados nesta seção os dados a partir de 2018 apenas, evitando comparações com dados não perfeitamente comparáveis por causa dessa grande diferença na forma de coleta.
+
+A evolução da quantidade de trabalhadoras e trabalhadores nas secretarias estaduais de Assistência Social não apresenta um direcionamento definido de ampliação ou redução a nível nacional, e apresenta direcionamentos diversos em cada Região (@fig-qtd-trab-uf). Nacionalmente vemos que a quantidade reduziu de 2018 a 2020, quando chegou ao mínimo registrado na série histórica, de 3.625 trabalhadoras e trabalhadores, e então cresceu do mínimo, em 2020, para o máximo da série histórica, em 2021, com o registro de 4.504 trabalhadoras e trabalhadores. Desde então se mantém em um patamar acima do observado entre 2018 e 2020, oscilando de 4.265 para cima, tendo caído de 4.501, em 2023, para 4.290, em 2024.
+
+Olhando para as grandes regiões separadamente, vemos que no Centro-Oeste registrou-se em 2024 um novo máximo da série histórica, 438 trabalhadoras e trabalhadores, superando o máximo até então, observado em 2023. Já no Nordeste se destaca na série histórica um pico em 2021, de 1.307 trabalhadoras e trabalhadores, seguido nos anos seguintes por quantidades menores, mas em un nível acima do observado entre 2018 e 2020, tendo sido registrado 1.008 trabalhadoras e trabalhadores em 2024. O Norte é a região com a maior quantidade de trabalhadoras e trabalhadores, quantidade que reduziu, em 2024, para 1.838, após o recorde de 2.084 em 2023. O Sudeste vem em uma tendência de redução na quantidade de trabalhadoras e trabalhadores, chegando ao mínimo da série histórica em 2024, com o registro de 746 trabalhadoras e trabalhadores. Finalmente, o Sul é a região atualmente com a menor quantidade de trabalhadoras e trabalhadores nas secretarias estaduais de Assistência Social, e após registrar o mínimo de sua série histórica em 2023, com 228 trabalhadoras e trabalhadores, registrou uma recuperação em 2024, para 260 trabalhadoras e trabalhadores, quantidade ainda abaixo do patamar observado entre 2018 e 2022.
+
+```{r fig-qtd-trab-uf, fig.cap ="Evolução da quantidade de trabalhadoras e trabalhadores nas secretarias estaduais de Assistência Social - Brasil e grandes regiões, 2018 a 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+#| fig-height: 6
+
+grafico <- f_quantitativo_regiao_ano(gerh_2018, IBGE, "2018") %>%
+  bind_rows(f_quantitativo_regiao_ano(gerh_2019, IBGE, "2019")) %>%
+  bind_rows(f_quantitativo_regiao_ano(gerh_2020, IBGE, "2020")) %>%
+  bind_rows(f_quantitativo_regiao_ano(gerh_2021, IBGE, "2021")) %>%
+  bind_rows(f_quantitativo_regiao_ano(gerh_2022, IBGE, "2022")) %>%
+  bind_rows(f_quantitativo_regiao_ano(gerh_2023, IBGE, "2023")) %>%
+  bind_rows(f_quantitativo_regiao_ano(gerh_2024, IBGE, "2024")) %>%
+  
+   f_grafico_col_numero_flip_2_x(Região, n, Ano)
+
+grafico
+```
+
+Já na evolução da quantidade de trabalhadoras e trabalhadores nas secretarias municipais de Assistência Social (@fig-qtd_trab_munic) vemos uma tendência de crescimento de 2018 a 2023, exceto por uma grande queda em 2020 e exceto pelo Nordeste, que não recuperou após 2020 os níveis dos anos anteriores.
+
+Já em 2024, vemos uma redução na quantidade de trabalhadoras e trabalhadores nas secretarias municipais de Assistência Social, tanto a nivel nacional quanto nas grandes regiões separadamente, exceto no Centro-Oeste, que continuou crescendo e atingiu o nível mais alto da série histórica.
+
+```{r fig-qtd_trab_munic, fig.cap ="Evolução da quantidade de trabalhadoras e trabalhadores nas secretarias municipais de Assistência Social - Brasil e grandes regiões, 2018 a 2024"}
+#| fig-height: 6
+
+grafico <- f_quantitativo_regiao_ano(gmrh_2018, IBGE, "2018")%>%
+  bind_rows(f_quantitativo_regiao_ano(gmrh_2019, IBGE, "2019")) %>%
+  bind_rows(f_quantitativo_regiao_ano(gmrh_2020, IBGE, "2020")) %>%
+  bind_rows(f_quantitativo_regiao_ano(gmrh_2021, IBGE, "2021")) %>%
+  bind_rows(f_quantitativo_regiao_ano(gmrh_2022, IBGE, "2022")) %>%
+  bind_rows(f_quantitativo_regiao_ano(gmrh_2023, IBGE, "2023")) %>%
+  bind_rows(f_quantitativo_regiao_ano(gmrh_2024, IBGE, "2024")) %>%
+  
+  f_grafico_col_numero_flip_2_x(Região, n, Ano)
+
+grafico
+```
+
+O @fig-uf_trab_vin mostra os percentuais das trabalhadoras e trabalhadores das secretarias estaduais de Assistência Social segundo o tipo de vínculo. O percentual de servidoras estatutárias e servidores estatutários, após queda significativa de 5,6 pontos percentuais em 2023, caiu mais 0,3 pontos percentuais em 2024, chegando em 40,0%, o menor percentual da série histórica.
+
+O percentual de comissionadas e comissionados tem oscilado ao longo da série histórica entre 25,9% e 31,3%, e após redução em 2023 para 27,4%, subiu em 2024 para 29,7%. O percentual de trabalhadoras e trabalhadores com outros vínculos não permanentes, após atingir o máximo da série em 2023, com 25,1%, subiu mais um pouco em 2024, para 25,9%. Finalmente, o percentual de empregadas públicas e empregados públicos (CLT), após também atingir o máximo em 2023, com 7,3%. recuou em 2024 para 4,4%.
+
+```{r fig-uf_trab_vin, fig.cap ="Percentual de trabalhadoras e trabalhadores nas secretarias estaduais de Assistência Social, segundo tipo de vínculo - Brasil, 2018 a 2024"}
+
+# Devido à grande mudança na forma de coleta destes dados em 2018, optei por iniciar a série em 2018, para evitar comparações com os dados anteriores, que apresentam descontinuidade devido a essa mudança e não devido a alteração da realidade investigada.
+
+tabela <- 
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2010, "2010", q34_1_4, "Estatutários")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2010, "2010", q34_2_4, "Celetistas")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2010, "2010", q34_3_4, "Somente Comissionados")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2010, "2010", q34_4_4, "Outros Vínculos")) %>%
+
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2011, "2011", q55a4, "Estatutários")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2011, "2011", q55b4, "Celetistas")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2011, "2011", q55c4, "Somente Comissionados")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2011, "2011", q55d4, "Outros Vínculos")) %>%
+
+#  f_nomex_somay_nomegrupo(ge_2012, "2012", q55a_4, "Estatutários") %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2012, "2012", q55b_4, "Celetistas")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2012, "2012", q55c_4, "Somente Comissionados")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2012, "2012", q55d_4, "Outros Vínculos")) %>%
+
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2013, "2013", q66a_4, "Estatutários")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2013, "2013", q66b_4, "Celetistas")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2013, "2013", q66c_4, "Somente Comissionados")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2013, "2013", q66d_4, "Outros Vínculos")) %>%
+
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2014, "2014", q19a_4, "Estatutários")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2014, "2014", q19b_4, "Celetistas")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2014, "2014", q19c_4, "Somente Comissionados")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2014, "2014", q19d_4, "Outros Vínculos")) %>%
+
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2015, "2015", q13a_4, "Estatutários")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2015, "2015", q13b_4, "Celetistas")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2015, "2015", q13c_4, "Somente Comissionados")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2015, "2015", q13d_4, "Outros Vínculos")) %>%
+
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2016, "2016", q9_1_4, "Estatutários")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2016, "2016", q9_2_4, "Celetistas")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2016, "2016", q9_3_4, "Somente Comissionados")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2016, "2016", q9_4_4, "Outros Vínculos")) %>%
+
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "2017", q11_1_4, "Estatutários")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "2017", q11_2_4, "Celetistas")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "2017", q11_3_4, "Somente Comissionados")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "2017", q11_4_4, "Outros Vínculos")) %>%
+
+  f_nomex_grupos_quantitativo(gerh_2018, "2018", d_37_11) %>%
+  bind_rows(f_nomex_grupos_quantitativo(gerh_2019, "2019", d_37_11)) %>%
+  bind_rows(f_nomex_grupos_quantitativo(gerh_2020, "2020", d_51_11)) %>%
+  bind_rows(f_nomex_grupos_quantitativo(gerh_2021, "2021", d_51_11)) %>%
+  bind_rows(f_nomex_grupos_quantitativo(gerh_2022, "2022", d_51_11)) %>%
+  bind_rows(f_nomex_grupos_quantitativo(gerh_2023, "2023", d31_11)) %>%
+  bind_rows(f_nomex_grupos_quantitativo(gerh_2023, "2023", d31_11)) %>%
+  bind_rows(f_nomex_grupos_quantitativo(gerh_2024, "2024", d41_11)) %>%
+  
+   f_vinculo(Grupo) %>%
+  f_calcula_percentual(Eixo_x, Grupo, Eixo_y)
+
+ordenado<-tabela %>%
+  filter(Eixo_x == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Grupo)
+
+grafico<-tabela %>%
+  mutate(Grupo = factor(Grupo, levels = rev(ordenado))) %>%
+  f_grafico_col_stack_percent(Eixo_x, Percentual, Grupo, 2)
+
+grafico
+```
+
+Em relação aos percentuais de tipos de vínculo das trabalhadoras e dos trabalhadores nas secretarias municipais de Assistência Social, @fig-munic_trab_vin, vemos uma relativa estabilidade na distribuição dos percentuais desde 2018. Em 2024, o percentual de servidoras estatutárias e servidores estatutários e o percentual de comissionadas e comissionados oscilou dentro da margem de variação ao longo desses anos. Já o percentual de trabalhadoras e trabalhadores com outros vínculos não permanentes oscilou para cima e foi o maior observado na série hisórica, 30,0%, enquanto o percentual de empregadas públicas e empregados públicos (CLT) oscilou para baixo e foi o menor da série, com 4,4%.
+
+```{r fig-munic_trab_vin, fig.cap ="Percentual de trabalhadoras e trabalhadores nas secretarias municipais de Assistência Social, segundo tipo de vínculo - Brasil, 2018 a 2024"}
+
+tabela <-
+#  f_nomex_somay_nomegrupo(gm_2013, "2013", q42a_4, "Estatutários") %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2013, "2013", q42b_4, "Celetistas")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2013, "2013", q42c_4, "Somente Comissionados")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2013, "2013", q42d_4, "Outros Vínculos")) %>%
+
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2014, "2014", q47_1_4, "Estatutários")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2014, "2014", q47_2_4, "Celetistas")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2014, "2014", q47_3_4, "Somente Comissionados")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2014, "2014", q47_4_4, "Outros Vínculos")) %>%
+ 
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2015, "2015", q36_1, "Estatutários")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2015, "2015", q36_2, "Celetistas")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2015, "2015", q36_3, "Somente Comissionados")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2015, "2015", q36_4, "Outros Vínculos")) %>%
+ 
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2016, "2016", q17_1_4, "Estatutários")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2016, "2016", q17_2_4, "Celetistas")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2016, "2016", q17_3_4, "Somente Comissionados")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2016, "2016", q17_4_4, "Outros Vínculos")) %>%
+
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2017, "2017", q28.1.4, "Estatutários")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2017, "2017", q28.2.4, "Celetistas")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2017, "2017", q28.3.4, "Somente Comissionados")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2017, "2017", q28.4.4, "Outros Vínculos")) %>%
+  
+  f_nomex_grupos_quantitativo(gmrh_2018, "2018", d_62_11) %>%
+  bind_rows(f_nomex_grupos_quantitativo(gmrh_2019, "2019", d_65_11)) %>%
+#  bind_rows(f_nomex_grupos_quantitativo(gmrh_2020, "2020", d81_11)) %>%  # base númerica e não possível gerar
+  bind_rows(f_nomex_grupos_quantitativo(gmrh_2021, "2021", d81_11)) %>%
+  bind_rows(f_nomex_grupos_quantitativo(gmrh_2022, "2022", d81_11)) %>%
+  bind_rows(f_nomex_grupos_quantitativo(gmrh_2023, "2023", d66_11)) %>%
+  bind_rows(f_nomex_grupos_quantitativo(gmrh_2024, "2024", d76_11)) %>%
+  
+  f_vinculo(Grupo) %>%
+  f_calcula_percentual(Eixo_x, Grupo, Eixo_y)
+
+ordenado<-tabela %>%
+  filter(Eixo_x == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Grupo)
+
+grafico<-tabela %>%
+  mutate(Grupo = factor(Grupo, levels = rev(ordenado))) %>%
+  f_grafico_col_stack_percent(Eixo_x, Percentual, Grupo, 3)
+
+grafico
+```
+
+Observa-se uma relativa estabilidade ao longo dos anos na distribuição percentual por nível de escolaridade das trabalhadoras e dos trabalhadores das secretarias estaduais de Assistência Social (@fig-uf_trab_form). Em 2024 o Censo registrou uma pequena redução de 0,4 pontos percentuais de trabalhadoras e trabalhadores com nível fundamental, de 6,6% para 6,2%, que é o menor percentual da série. Esta redução foi compensada por um aumento de 0,2 pontos percentuais tanto no percentual de trabalhadoras e trabalhadores com nível médio (de 30,1% para 30,3%), quanto no percentual de trabalhadoras e trabalhadores com nível superior (aumento de 63,3% para 63,5%).
+
+```{r fig-uf_trab_form, fig.cap ="Percentual de trabalhadoras e trabalhadores nas secretarias estaduais de Assistência Social segundo escolaridade - Brasil, 2018 a 2024"}
+
+grafico <- 
+#  f_nomex_somay_nomegrupo(ge_2012, "2012", q55e_1, "Nível Fundamental") %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2012, "2012", q55e_2, "Nível Médio")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2012, "2012", q55e_3, "Nível Superior")) %>%
+
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "2017", q11_5_1, "Nível Fundamental")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "2017", q11_5_2, "Nível Médio")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "2017", q11_5_3, "Nível Superior")) %>%
+
+  f_nomex_grupos_quantitativo(gerh_2018, "2018", d_37_9) %>%
+  bind_rows(f_nomex_grupos_quantitativo(gerh_2019, "2019", d_37_9)) %>%
+  bind_rows(f_nomex_grupos_quantitativo(gerh_2020, "2020", d_51_9)) %>%
+  bind_rows(f_nomex_grupos_quantitativo(gerh_2021, "2021", d_51_9)) %>%
+  bind_rows(f_nomex_grupos_quantitativo(gerh_2022, "2022", d_51_9)) %>%
+  bind_rows(f_nomex_grupos_quantitativo(gerh_2023, "2023", d31_9)) %>%
+  bind_rows(f_nomex_grupos_quantitativo(gerh_2024, "2024", d41_9)) %>%
+  
+  f_nivel_ensino(Grupo) %>%
+  f_calcula_percentual(Eixo_x, Grupo, Eixo_y) %>%
+
+  f_grafico_col_stack_percent(Eixo_x, Percentual, Grupo, 1)
+
+grafico
+```
+
+Para as trabalhadoras e os trabalhadores nas secretarias municipais observa-se cenário parecido na distribuição dessas trabalhadoras e desses trabalhadores por nível de escolaridade, com uma distribuição relativamente estável ao longo dos anos. Observa-se também uma tendência de aumento do percentual de trabalhadoras e trabalhadores com nível superior, e redução do percentual de trabalhadoras e trabalhadores com nível fundamental (@fig-munic_trab_form).
+
+No entanto, observa-se uma diferença significativa na distribuição por escolaridade entre as trabalhadoras e os trabalhadores das secretarias estaduais e as trabalhadoreas e os trabalhadores das secretarias municipais: o percentual das trabalhadoras e dos trabalhadores com nível superior nas secretarias estaduais, 63,5% em 2024, é significativamente superior ao percentual dessas trabalhadoras e desses trabalhadores nas secretarias municipais, 52,5% em 2024. A maior parte dessa diferença é compensada nas secreatarias municipais por um maior percentual de trabalhadoras e trabalhadores com nível médio, percentual que foi de 39,3% em 2024 (enquanto nas secretarias estaduais esse percentual foi de 30,3%).
+
+```{r fig-munic_trab_form, fig.cap ="Percentual de trabalhadoras e trabalhadores nas secretarias municipais, segundo escolaridade - Brasil, 2018 a 2024"}
+
+ grafico <- 
+#  f_nomex_somay_nomegrupo(gm_2013, "2013", q41e_1, "Nível Fundamental") %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2013, "2013", q41e_2, "Nível Médio")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2013, "2013", q41e_3, "Nível Superior")) %>%
+
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2014, "2014", q47_1_1, "Nível Fundamental")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2014, "2014", q47_1_2, "Nível Médio")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2014, "2014", q47_1_3, "Nível Superior")) %>%
+
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2015, "2015", q36_a, "Nível Fundamental")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2015, "2015", q36_b, "Nível Médio")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2015, "2015", q36_c, "Nível Superior")) %>%
+
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2016, "2016", q17_5_1, "Nível Fundamental")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2016, "2016", q17_5_2, "Nível Médio")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2016, "2016", q17_5_3, "Nível Superior")) %>%
+
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2017, "2017", q28.5.1, "Nível Fundamental")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2017, "2017", q28.5.2, "Nível Médio")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(gm_2017, "2017", q28.5.3, "Nível Superior")) %>%
+
+  f_nomex_grupos_quantitativo(gmrh_2018, "2018", d_62_9) %>%
+  bind_rows(f_nomex_grupos_quantitativo(gmrh_2019, "2019", d_65_9)) %>%
+#  bind_rows(f_nomex_grupos_quantitativo(gmrh_2020, "2020", d81_9)) %>%
+  bind_rows(f_nomex_grupos_quantitativo(gmrh_2021, "2021", d81_9)) %>%
+  bind_rows(f_nomex_grupos_quantitativo(gmrh_2022, "2022", d81_9)) %>%
+  bind_rows(f_nomex_grupos_quantitativo(gmrh_2023, "2023", d66_9)) %>%
+  bind_rows(f_nomex_grupos_quantitativo(gmrh_2024, "2024", d76_9)) %>% 
+ 
+  f_nivel_ensino(Grupo) %>%
+  f_calcula_percentual(Eixo_x, Grupo, Eixo_y) %>%
+  f_grafico_col_stack_percent(Eixo_x, Percentual, Grupo, 1)
+
+grafico
+```
+
+```{r}
+f_total_para_outros = function(df, grupo){
+  grupo <- quo_name(grupo)
+
+  informados <- df %>%
+    filter(Grupo == !! grupo & Eixo_x != "Total" & Eixo_x != "Outros") %>%
+    pull(Eixo_y) %>%
+    sum()
+
+  total <- df %>%
+    filter(Grupo == !! grupo & Eixo_x == "Total") %>%
+    pull(Eixo_y)
+
+  df %>%
+    mutate(Eixo_y = ifelse(Grupo == !! grupo & Eixo_x == "Total", total - informados, Eixo_y)) %>%
+    mutate(Eixo_x = ifelse(Grupo == !! grupo & Eixo_x == "Total", "Outros ou não informado", Eixo_x)) %>%
+    filter(Grupo != !! grupo | Eixo_x != "Outros")
+}
+
+# Padronização das respostas sobre formação
+
+f_formacao = function(df, formacao){
+  formacao <- enquo(formacao)
+
+  df %>%
+    mutate(!! formacao := case_when(
+      !! formacao == "Psicóloga(o)" |
+      !! formacao == "Psicólogo(a)" |
+      !! formacao == "Psicólogo"~"Psicóloga/o",
+
+      !! formacao == "Pedagoga(o)" |
+      !! formacao == "Pedagogo(a)" |
+      !! formacao == "Pedagogo"~"Pedagoga/o",
+
+      !! formacao == "Advogada(o)" |
+      !! formacao == "Advogado(a)" |
+      !! formacao == "Advogado"~"Advogada/o",
+
+      !! formacao == "Socióloga(o)" |
+      !! formacao == "Sociólogo(a)"~"Socióloga/o",
+
+      !! formacao == "Administrador(a)" |
+      !! formacao == "Administrador (a)"~"Administrador/a",
+
+      !! formacao == "Contador(a)" |
+      !! formacao == "Contador"~"Contador/a",
+
+      !! formacao == "Administração Pública/Gestão Pública"~"Administrador/a Público/a ou Gestor/a Público/a",
+
+      !! formacao == "Analista de sistema"~"Analista de Sistema",
+        
+      !! formacao == "Enfermeira(o)"~"Enfermeira/o",
+        
+      !! formacao == "Profissional de educação física"~"Profissional de Educação Física",
+        
+      !! formacao == "Cientista Política(o)" |
+      !! formacao == "Cientista política(o)"~"Cientista Política/o",
+        
+      !! formacao == "Estatistico"~"Estatista/Estatístico",
+        
+      !! formacao == "Programador(a)"~"Programador/a",
+        
+      !! formacao == "Antropólogo(a)" |
+      !! formacao == "Antropóloga(o)" |
+      !! formacao == "Antropólogo"~"Antropóloga/o",
+        
+      !! formacao == "Geógrafo"~"Geógrafa/o",
+        
+      !! formacao == "Médica(o)"~"Médica/o",
+        
+      !! formacao == "Economista Doméstico" |
+      !! formacao == "Economista Doméstica(o)"~"Economista Doméstica/o",
+        
+      !! formacao == "Sem formação profissional" |
+      !! formacao == "Profissional de nível médio" |
+      !! formacao == "Outra(o) profissional de nível superior" |
+      !! formacao == "Outro profissional de nivel superior"~"Outras formações, sem formação ou não informado",
+      TRUE ~ as.character(!! formacao)))
+}
+```
+
+O @fig-uf_trab_prof mostra os percentuais das áreas de formação mais frequentes das trabalhadoras e dos trabalhadores das secretarias estaduais de Assistência Social. Observa-se pequenas oscilações nesses percentuais, sendo que em 2024 houve pequeno aumento no percentual de assistentes sociais, a formação mais frequente, de 19,0% para 19,5%. Na segunda formação mais frequente, de psicólogas e psicólogos, houve uma redução em 2024 de 6,3% para 5,7%. As outras formações mais frequentes continuaram, com pequenas variações em cada uma, na mesma ordem: pedagogas e pedagogos, administradoras e administradores, advogadas e advogados, e sociólogas e sociólogos.
+
+```{r fig-uf_trab_prof, fig.cap ="Percentual de trabalhadoras e trabalhadores nas secretarias estaduais de Assistência Social, segundo área de formação - Brasil; 2018, 2023 e 2024"}
+# #| fig-height: 9
+
+# Seleção das formações que não serão incluídas separadamente no gráfico e que serão incluídas em "Outras formações, sem formação ou não informado". Sugere-se a cada nova edição da publicação rodar os gráficos incluindo todas as formações informadas para selecionar as profissões mais frequentes a serem incluídas separadamente no gráfico.
+
+f_seleciona_formacao = function(df, formacao){
+  formacao <- enquo(formacao)
+
+  df %>%
+    mutate(!! formacao := case_when(
+# Para selecionar, comentar as linhas das formações que se deseja incluir no gráfico separadamente. As que não forem comentadas serão incluídas em "Outras formações, sem formação ou não informado"
+#      !! formacao == "Assistente Social" |
+#      !! formacao == "Psicóloga/o" |
+#      !! formacao == "Pedagoga/o" |
+#      !! formacao == "Advogada/o" |
+#      !! formacao == "Socióloga/o" |
+#      !! formacao == "Administrador/a" |
+      !! formacao == "Contador/a" |
+      !! formacao == "Economista" |
+      !! formacao == "Nutricionista" |
+      !! formacao == "Administrador/a Público/a ou Gestor/a Público/a" |
+      !! formacao == "Analista de Sistema" |
+      !! formacao == "Fisioterapeuta" |
+      !! formacao == "Enfermeira/o" |
+      !! formacao == "Profissional de Educação Física" |
+      !! formacao == "Cientista Política/o" |
+      !! formacao == "Estatista/Estatístico" |
+      !! formacao == "Terapeuta Ocupacional" |
+      !! formacao == "Programador/a" |
+      !! formacao == "Antropóloga/o" |
+      !! formacao == "Geógrafa/o" |
+      !! formacao == "Médica/o" |
+      !! formacao == "Economista Doméstica/o" |
+      !! formacao == "Musicoterapeuta" |
+        
+      !! formacao == ""~"Outras formações, sem formação ou não informado",
+      TRUE ~ as.character(!! formacao))) %>%
+  mutate(!! formacao := str_wrap(!! formacao, width=25))
+}
+
+#tabela <- f_nomex_somay_nomegrupo(ge_2012, "Assistente Social", q56a, "2012") %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2012, "Psicólogo(a)", q56b, "2012")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2012, "Pedagogo(a)", q56c, "2012")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2012, "Advogado(a)", q56d, "2012")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2012, "Antropólogo(a)", q56e, "2012")) %>%
+##  bind_rows(f_nomex_somay_nomegrupo(ge_2012, "Sociólogo(a)", q56f, "2012")) %>%
+##  bind_rows(f_nomex_somay_nomegrupo(ge_2012, "Terapeuta Ocupacional", q56g, "2012")) %>%
+##  bind_rows(f_nomex_somay_nomegrupo(ge_2012, "Contador(a)", q56h, "2012")) %>%
+##  bind_rows(f_nomex_somay_nomegrupo(ge_2012, "Administrador(a)", q56i, "2012")) %>%
+##  bind_rows(f_nomex_somay_nomegrupo(ge_2012, "Economista", q56j, "2012")) %>%
+##  bind_rows(f_nomex_somay_nomegrupo(ge_2012, "Economista Doméstico", q56k, "2012")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2012, "Total", q55e_3, "2012")) %>%
+#  f_total_para_outros("2012") %>%
+
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Assistente Social", q12_1, "2017")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Psicólogo(a)", q12_2, "2017")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Pedagogo(a)", q12_3, "2017")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Advogado(a)", q12_4, "2017")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Antropólogo(a)", q12_5, "2017")) %>%
+##  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Sociólogo(a)", q12_6, "2017")) %>%  #
+##  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Terapeuta Ocupacional", q12_7, "2017")) %>%  #
+##  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Contador(a)", q12_8, "2017")) %>%  #
+##  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Estatístico", q12_9, "2017")) %>%  #
+##  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Economista", q12_10, "2017")) %>%  #
+##  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Economista Doméstico", q12_11, "2017")) %>%  #
+##  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Musicoterapeuta", q12_12, "2017")) %>%  #
+##  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Geógrafo", q12_13, "2017")) %>%  #
+##  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Administrador(a)", q12_14, "2017")) %>%  #
+##  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Administrador Público/Gestão Pública", q12_15, "2017")) %>%  #
+##  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Profissional de Educação Física", q12_16, "2017")) %>%  #
+##  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Outros", q12_17, "2017")) %>%
+#  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Total", q11_5_3, "2017")) %>%
+##  bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Total", q12_18, "2017")) %>%
+#  f_total_para_outros("2017")
+
+# Em 2017: Avaliar se deve ser usado o total de trabalhadores de ensino superior informado na questão 11 ou o informado na questão 12.
+
+# Em 2022: Utilizando d_51_10, que é a variável que aparece no arquivo de Tabelas como "Profissão agregada". No entanto, essa variável está calculada errada, pois estão contabilizados como "Outro profissional de nível superior" todos os profissionais cuja resposta em q51_10 foi "Sem formação profissional", sendo que entre os profissionais marcados como "Sem formação profissional" existem profissionais com nível fundamental e com nível médio, conforme informado em q51_9 e d_51_9. Outra questão com a variável d_51_10 é que ela seleciona algumas profissões para mostrar, colocando as demais dentro da categoria "Outro profissional de nível superior", mas, diferente do que se esperaria a princípio, as profissões selecionadas não são todas as mais frequentes, são selecionadas profissões com frequencia bem menor do que outras que ficaram agregadas em "Outro profissional de nível superior". Uma opção alternativa seria usar a variável original, q51_10, em vez de usar a d_51_10, filtrando apenas as pessoas informadaas como tendo nível superior e decidindo o que fazer com os trabalhadores de nível superior marcados em q51_10 como "Profissional de nível médio" e como "Sem formação profissional": se devem ser excluídos da conta ou se devem ser adicionados à categoria "Outros ou não informado".
+
+# Decisão para a Publicação 2023: Utilizar apenas os dados a partir de 2018, devido à mudança na forma de coleta desses dados, e mostrar neste gráfico apenas as profissões, excluindo dele os números de não informado (para não precisar avaliar e decidir o que entra ou o que não entra em não informado). Assim fica um gráfico mais consistente, mostrando apenas o que está bem definido e que é a informação mais relevante para esse gráfico.
+
+tabela <- 
+  f_eixox_nomegrupo_quantitativo(gerh_2018, q_37_10, "2018") %>%
+#  bind_rows(f_eixox_nomegrupo_quantitativo(gerh_2022, q51_10, "2022")) %>%
+  bind_rows(f_eixox_nomegrupo_quantitativo(gerh_2023, q31_10, "2023")) %>%
+  bind_rows(f_eixox_nomegrupo_quantitativo(gerh_2024, q41_10, "2024")) %>%
+
+  f_formacao(Eixo_x) %>%
+  f_seleciona_formacao(Eixo_x) %>%
+  f_calcula_percentual(Grupo, Eixo_x, Eixo_y)
+
+ordenado<-tabela %>%
+  filter(Grupo == ano_atual) %>%
+  arrange(Eixo_y) %>%
+  pull(Eixo_x)
+
+grafico <- tabela %>%
+  mutate(Eixo_x = factor(Eixo_x, levels = ordenado)) %>%
+  f_grafico_col_percent_flip(Eixo_x, Percentual, Grupo, 1)
+
+grafico
+```
+
+No @fig-munic_trab_prof, vemos a mesma informação sobre as áreas de formação mais frequentes das trabalhadoras e dos trabalhadores, agora nas secretarias municipais de Assistência Social. Assim como nos estados, a formação mais frequente, de Assistente Social, é quase 1/5 das trabalhadoras e dos trabalhadores, e teve pequena queda em 2024, de 19,2% para 19,1%. A mesma redução de 0,1 pontos percentuais foi registrada na segunda formação mais frequente, a de pedagogas e pedagogos, de 5,2% para 5,1%.
+
+As psicólogas e psicólogos, que são a segunda formação mais frequente nos estados, ocupam a terceira posição nos municípios, mas o percentual desses profissionais vem crescendo e chegou a 4,5% em 2024. Assim como nos estados, as administradoras e administradores são a quarta formação mais frequente nos municípios, mas com um percentual em torno de 1 ponto percentual menor. As advogadas e os advogado também ocupam a mesma posição nos estados e municípios, sendo a quinta formação mais frequente, ambos na casa dos 3%.
+
+Uma grande diferença na formação das trabalhadoras e dos trabalhadores dos municípios para as trabalhadoras e trabalhadores dos estados é que a formação de socióloga e sociólogo, sexta mais frequenta nos estados, não aparece entre as formações mais frequentes nos municípios, e outras 6 formações são mais frequentes nos municípios do que a formação de socióloga e sociólogo (administradora pública ou gestora pública e administrador público ou gestor público, contador e contadora, nutricionista, enfermeira e enfermeiro, profissional de educação física e analista de sistema).
+
+```{r fig-munic_trab_prof, fig.cap ="Percentual de trabalhadoras/es nas secretarias municipais de Assistência Social, segundo área de formação - Brasil; 2018, 2023 e 2024"}
+# #| fig-height: 10
+
+# Seleção das formações que não serão incluídas separadamente no gráfico e que serão incluídas em "Outras formações, sem formação ou não informado". Sugere-se a cada nova edição da publicação rodar os gráficos incluindo todas as formações informadas para selecionar as profissões mais frequentes a serem incluídas separadamente no gráfico.
+
+f_seleciona_formacao = function(df, formacao){
+  formacao <- enquo(formacao)
+
+  df %>%
+    mutate(!! formacao := case_when(
+# Para selecionar, comentar as linhas das formações que se deseja incluir no gráfico separadamente. As que não forem comentadas serão incluídas em "Outras formações, sem formação ou não informado"
+#      !! formacao == "Assistente Social" |
+#      !! formacao == "Psicóloga/o" |
+#      !! formacao == "Pedagoga/o" |
+#      !! formacao == "Advogada/o" |
+      !! formacao == "Socióloga/o" |
+#      !! formacao == "Administrador/a" |
+      !! formacao == "Contador/a" |
+      !! formacao == "Economista" |
+      !! formacao == "Nutricionista" |
+      !! formacao == "Administrador/a Público/a ou Gestor/a Público/a" |
+      !! formacao == "Analista de Sistema" |
+      !! formacao == "Fisioterapeuta" |
+      !! formacao == "Enfermeira/o" |
+      !! formacao == "Profissional de Educação Física" |
+      !! formacao == "Cientista Política/o" |
+      !! formacao == "Estatista/Estatístico" |
+      !! formacao == "Terapeuta Ocupacional" |
+      !! formacao == "Programador/a" |
+      !! formacao == "Antropóloga/o" |
+      !! formacao == "Geógrafa/o" |
+      !! formacao == "Médica/o" |
+      !! formacao == "Economista Doméstica/o" |
+      !! formacao == "Musicoterapeuta" |
+        
+      !! formacao == ""~"Outras formações, sem formação ou não informado",
+      TRUE ~ as.character(!! formacao))) %>%
+  mutate(!! formacao := str_wrap(!! formacao, width=25))
+}
+
+#tabela <- 
+#   f_nomex_somay_nomegrupo(gm_2013, "Assistente Social", q43a, "2013") %>%
+#   bind_rows(f_nomex_somay_nomegrupo(gm_2013, "Psicólogo(a)", q43b, "2013")) %>%
+#   bind_rows(f_nomex_somay_nomegrupo(gm_2013, "Pedagogo(a)", q43c, "2013")) %>%
+#   bind_rows(f_nomex_somay_nomegrupo(gm_2013, "Advogado(a)", q43d, "2013")) %>%
+#   bind_rows(f_nomex_somay_nomegrupo(gm_2013, "Antropólogo(a)", q43e, "2013")) %>%
+##   bind_rows(f_nomex_somay_nomegrupo(ge_2012, "Sociólogo(a)", q56f, "2012")) %>%
+##   bind_rows(f_nomex_somay_nomegrupo(ge_2012, "Terapeuta Ocupacional", q56g, "2012")) %>%
+##   bind_rows(f_nomex_somay_nomegrupo(ge_2012, "Contador(a)", q56h, "2012")) %>%
+##   bind_rows(f_nomex_somay_nomegrupo(ge_2012, "Administrador(a)", q56i, "2012")) %>%
+##   bind_rows(f_nomex_somay_nomegrupo(ge_2012, "Economista", q56j, "2012")) %>%
+##   bind_rows(f_nomex_somay_nomegrupo(ge_2012, "Economista Doméstico", q56k, "2012")) %>%
+#   bind_rows(f_nomex_somay_nomegrupo(gm_2013, "Total", q42e_3, "2013")) %>%
+#   f_total_para_outros("2013") %>%
+
+#   bind_rows(f_nomex_somay_nomegrupo(gm_2017, "Assistente Social", q29.1, "2017")) %>%
+#   bind_rows(f_nomex_somay_nomegrupo(gm_2017, "Psicólogo(a)", q29.2, "2017")) %>%
+#   bind_rows(f_nomex_somay_nomegrupo(gm_2017, "Pedagogo(a)", q29.3, "2017")) %>%
+#   bind_rows(f_nomex_somay_nomegrupo(gm_2017, "Advogado(a)", q29.4, "2017")) %>%
+#   bind_rows(f_nomex_somay_nomegrupo(gm_2017, "Antropólogo(a)", q29.5, "2017")) %>%
+##   bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Sociólogo(a)", q12_6, "2017")) %>%  #
+##   bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Terapeuta Ocupacional", q12_7, "2017")) %>%  #
+##   bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Contador(a)", q12_8, "2017")) %>%  #
+##   bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Estatístico", q12_9, "2017")) %>%  #
+##   bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Economista", q12_10, "2017")) %>%  #
+##   bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Economista Doméstico", q12_11, "2017")) %>%  #
+##   bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Musicoterapeuta", q12_12, "2017")) %>%  #
+##   bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Geógrafo", q12_13, "2017")) %>%  #
+##   bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Administrador(a)", q12_14, "2017")) %>%  #
+##   bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Administrador Público/Gestão Pública", q12_15, "2017")) %>%  #
+##   bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Profissional de Educação Física", q12_16, "2017")) %>%  #
+##   bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Outros", q12_17, "2017")) %>%
+#   bind_rows(f_nomex_somay_nomegrupo(gm_2017, "Total", q28.5.3, "2017")) %>%
+##   bind_rows(f_nomex_somay_nomegrupo(ge_2017, "Total", q12_18, "2017")) %>%
+#   f_total_para_outros("2017")
+
+# Em 2017: Avaliar se deve ser usado o total de trabalhadores de ensino superior informado na questão 11 ou o informado na questão 12.
+
+tabela <- 
+  f_eixox_nomegrupo_quantitativo(gmrh_2018, q_62_10, "2018") %>%
+#  bind_rows(f_eixox_nomegrupo_quantitativo(gmrh_2022, q81_10, "2022")) %>%
+  bind_rows(f_eixox_nomegrupo_quantitativo(gmrh_2023, q66_10, "2023")) %>%
+  bind_rows(f_eixox_nomegrupo_quantitativo(gmrh_2024, q76_10, "2024")) %>%
+  f_formacao(Eixo_x) %>%
+  f_seleciona_formacao(Eixo_x) %>%
+  f_calcula_percentual(Grupo, Eixo_x, Eixo_y)
+
+ordenado<-tabela %>%
+  filter(Grupo == ano_atual) %>%
+  arrange(Eixo_y) %>%
+  pull(Eixo_x)
+
+grafico <- tabela %>%
+  mutate(Eixo_x = factor(Eixo_x, levels = ordenado)) %>%
+  f_grafico_col_percent_flip(Eixo_x, Percentual, Grupo, 1)
+
+grafico
+```
+
+## Evolução da quantidade de trabalhadoras e trabalhadores nas Unidades do SUAS
+
+O [Artigo 6º-E da Lei Orgânica de Assistência Social (LOAS)](https://www.planalto.gov.br/ccivil_03/leis/l8742.htm#art6e) estabelece que os recursos do cofinanciamento do SUAS poderão ser aplicados no pagamento dos profissionais que integrarem as equipes de referência.
+
+O @fig-trab-unidades mostra um crescimento contínuo na quantidade de trabalhadoras e trabalhadores dos CREAS e dos Centros POP, e um recuo em 2024 na quantidade de trabalhadoras e trabalhadores nos CRAS, de 117.376 em 2023 para 116.821 em 2024, um decréscimo de 555 (0,5%) trabalhadoras e trabalhadores. Nos CREAS o número de trabalhadoras e trabalhadores cresceu de 27.875, em 2023, para 28.068, em 2024, um  aumento de 193 (0,7%) trabalhadoras e trabalhadores. E nos Centros POP cresceu de 3.982, em 2023, para 4.195, em 2024, ou seja, um adicional de 213 (5,3%) trabalhadoras e trabalhadores nesse equipamento de atendimento à população em situação de rua.
+
+```{r fig-trab-unidades, fig.cap ="Evolução da quantidade de trabalhadoras/es dos CRAS, CREAS e Centro POP - Brasil; 2012, 2018, 2023 e 2024" }
+
+grafico <-
+  f_quantitativo_em_2_grupos(crasrh_2012, "CRAS", "2012") %>%
+  bind_rows(f_quantitativo_em_2_grupos(creasrh_2012, "CREAS", "2012")) %>%
+  bind_rows(f_quantitativo_em_2_grupos(cpoprh_2012, "Centro POP", "2012")) %>%
+
+#  bind_rows(f_quantitativo_em_2_grupos(crasrh_2017, "CRAS", "2017")) %>%
+#  bind_rows(f_quantitativo_em_2_grupos(creasrh_2017, "CREAS", "2017")) %>%
+#  bind_rows(f_quantitativo_em_2_grupos(cpoprh_2017, "Centro POP", "2017")) %>%
+
+  bind_rows(f_quantitativo_em_2_grupos(crasrh_2018, "CRAS", "2018")) %>%
+  bind_rows(f_quantitativo_em_2_grupos(creasrh_2018, "CREAS", "2018")) %>%
+  bind_rows(f_quantitativo_em_2_grupos(cpoprh_2018, "Centro POP", "2018")) %>%
+
+#  bind_rows(f_quantitativo_em_2_grupos(crasrh_2022, "CRAS", "2022")) %>%
+#  bind_rows(f_quantitativo_em_2_grupos(creasrh_2022, "CREAS", "2022")) %>%
+#  bind_rows(f_quantitativo_em_2_grupos(cpoprh_2022, "Centro POP", "2022")) %>%
+  
+  bind_rows(f_quantitativo_em_2_grupos(crasrh_2023, "CRAS", "2023")) %>%
+  bind_rows(f_quantitativo_em_2_grupos(creasrh_2023, "CREAS", "2023")) %>%
+  bind_rows(f_quantitativo_em_2_grupos(cpoprh_2023, "Centro POP", "2023")) %>%
+  
+  bind_rows(f_quantitativo_em_2_grupos(crasrh_2024, "CRAS", "2024")) %>%
+  bind_rows(f_quantitativo_em_2_grupos(creasrh_2024, "CREAS", "2024")) %>%
+  bind_rows(f_quantitativo_em_2_grupos(cpoprh_2024, "Centro POP", "2024")) %>%
+
+
+  mutate(Grupo1 = factor(Grupo1, levels = c("CRAS", "CREAS", "Centro POP"))) %>%
+  f_grafico_col_group_numero(Grupo1, n, Grupo2, 1)
+
+grafico
+```
+
+<!--especificações importantes, mas em decorrência do tempo avaliar se não seria um caso a gente fazer um artigo para caderno de estudos ou boletim com essa tema-->
+
+.
+
+```{r fig-uf-cras-form, fig.cap ="Quantidade de Trabalhadores segundo a formação profissional - CRAS - Brasil, 2012 a 2022" }
+
+```
+
+```{r fig-uf-creas-form, fig.cap ="Quantidade de Trabalhadores segundo a formação profissional - CREAS - Brasil, 2012 a 2022" }
+
+```
+
+```{r fig-uf-cpop-form, fig.cap ="Quantidade de Trabalhadores segundo a formação profissional - Centro POP - Brasil, 2012 a 2022" }
+
+```
+
+```{r fig-uf-equip-vol, fig.cap ="Percentual de unidades de CRAS que possuem equipe volante  - Brasil, 2012 a 2022" }
+
+```
+
+```{r fig-unid-acol, fig.cap ="Evolução da quantidade de trabalhadoras/es das Unidades de Acolhimento - Brasil, 2012 a 2022" }
+
+```
+
+```{r fig-trab-sexo-estadual, fig.cap ="Percentual de trabalhadoras/es quanto ao sexo - estadual " }
+
+```
+
+```{r fig-trab-sexo-municipal, fig.cap ="Percentual de trabalhadoras/es quanto ao sexo - municipal " }
+
+```
+
+## Gestão do trabalho: Concurso público
+
+A gestão do trabalho no SUAS compreende desenhos organizativos, avaliação de desempenho, adequação de perfis profissionais às necessidades das areas administrativas, mesas de negociação, plano de carreira e previsão de consursos públicos.
+
+<!-- Em relação à realização de concursos públicos pelos entes estaduais, o @fig-conc_estado mostra a linha histórica quanto a realização de concurso para trabalhadoras/es de nível superior do SUAS. Por pelos menos 5 anos neste período, nenhum estado realizadou concurso para nível superior no SUAS. -->
+
+```{r fig-conc_estado, fig.cap = "Percentual de estados que realizaram concursos para trabalhadores nível superior do SUAS - Brasil, 2013 a 2022", fig.footer = "Fonte: MDS, Censo SUAS", eval=FALSE}
+
+grafico <- f_sim(ge_2013, q68a_1, "2013") %>%
+    bind_rows(f_sim(ge_2014, q22a_1, "2014")) %>%
+    bind_rows(f_sim(ge_2015, q15a_1, "2015")) %>%
+    bind_rows(f_sim(ge_2016, q11_1_1, "2016")) %>%
+    bind_rows(f_sim(ge_2017, q16_1_1, "2017")) %>%
+    bind_rows(f_sim(ge_2018, q_36_1_1, "2018")) %>%
+    bind_rows(f_sim(ge_2019, q36_1_1, "2019")) %>%
+    bind_rows(f_sim(ge_2020, q46_1_1, "2020")) %>%
+    bind_rows(f_sim(ge_2021, q46_1_1, "2021")) %>%
+    bind_rows(f_sim(ge_2022, q46_1_1, "2022")) %>%
+    
+  #2023 e 2024 não foi feita essa pergunta
+  
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+Em relação à realização de concursos públicos pelos municípios, o @fig-conc_munic mostra o percentual de municípios que realizaram concurso público para trabalhadoras e trabalhadores de nível superior no SUAS. Vemos entre 2012 e 2015 os maiores percentuais de municípios que realizaram concursos, com um pico de 26,8% dos municípios em 2013. Em 2024 o percentual aumentou em relação a 2023, com 7,0% dos municípios realizando concurso público, maior percentual desde 2017, quanto 7,2% dos municípios realizaram concurso público.
+
+```{r fig-conc_munic, fig.cap = "Percentual de municípios que realizaram concursos para trabalhadores de nível superior no SUAS - Brasil, 2012 a 2024", fig.footer = "Fonte: MDS, Censo SUAS"}
+
+grafico <- f_sim(gm_2012, q43a_1, "2012") %>%
+  bind_rows(f_sim(gm_2013, q36_8, "2013")) %>%
+  bind_rows(f_sim(gm_2014, q51_1_1, "2014")) %>%
+  bind_rows(f_sim(gm_2015, q38_1a, "2015")) %>%
+  bind_rows(f_sim(gm_2016, q19_1, "2016")) %>%
+  bind_rows(f_sim(gm_2017, q30.1.1, "2017")) %>%
+  bind_rows(f_sim(gm_2018, q_50_1, "2018")) %>%
+  bind_rows(f_sim(gm_2019, q51_1_1, "2019")) %>%
+  bind_rows(f_sim(gm_2020, q72_1_1, "2020")) %>%
+  bind_rows(f_sim(gm_2021, q72_1_1, "2021")) %>%
+  bind_rows(f_sim(gm_2022, q72_1_1, "2022")) %>%
+  bind_rows(f_sim(gm_2023, q61_1_1, "2023")) %>%
+  bind_rows(f_sim(gm_2024, q68_1_1, "20234")) %>%
+  
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+```{=html}
+<!-- ## Considerações Finais
+
+Em relação a quantidade de trabalhadoras/es do SUAS no âmbito da gestão estadual e municipal, observa-se que do período de 2018 a 2022, houve aumento nesta quantidade em nível nacional. Para as gestões estaduais o aumento foi de 7% e gestões municipais foi de 4%. Entretanto, destaca-se que, neste mesmo período, as Regiões Sudeste e Sul tiveram redução no número de trabalhadoras/es nas gestões estaduais e, no âmbito das gestões municipais, a Região Nordeste teve redução na quantidade de trabalhadoras/es. No âmbito das unidades socioassistenciais, sobretudo CRAS, CREAS e Centro POP, observa-se um aumento nos dados nacionais da rede socioassistencial. Em relação ao vínculo destes trabalhadoras/es, nas gestões estaduais houve uma redução das/os servidoras/es estatutários e empregadas/os públicas/os (CLT) e aumento no número de cargos comissionados e outros vínculos não permanentes. Nas gestões municipais, os dados sinalizam para redução da quantidade de servidoras/es estatutários, empregadas/os públicas/os (CLT) e outros vínculos não permanentes. No que se refere a escolaridade das/os trabalhadoras/es das gestões, observa-se no geral um aumento da proporção de trabalhadoras/es de nível superior. Em relação a profissão, Assistentes Sociais e psicólogos são proporcionalmente a maioria para ambos os entes. Por fim, os dados também sinalizam desafios para gestão do trabalho, sobretudo no que se refere a realização de concursos públicos -->
+```

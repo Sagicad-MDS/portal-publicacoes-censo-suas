@@ -1,0 +1,445 @@
+# Metodologia
+
+<!-- O Censo SUAS foi instituído legalmente pelo [Decreto nº 7.334, de 19 de outubro de 2010](https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/decreto/d7334.htm) com a finalidade de coletar informações sobre os serviços, programas e projetos de assistência social realizados no âmbito das unidades públicas, entidades e organizações de assistência social, bem como sobre a atuação dos Conselhos de Assistência Social.  -->
+
+O Censo SUAS é realizado anualmente desde 2007, por meio de uma ação integrada entre a Secretaria Nacional de Assistência Social (SNAS) e a Secretaria de Avaliação, Gestão da Informação e Cadastro Único (SAGICAD), em regime de colaboração entre a União, os estados, o Distrito Federal e os municípios, mediante coleta descentralizada de dados, operacionalizada por meio de sistema eletrônico de informações.
+
+Podemos dividir a realização do Censo SUAS em três etapas principais:
+
+a)  Ciclo da preparação,
+b)  Preenchimento dos formulários, e
+c)  Tabulação dos dados e análise.
+
+## Ciclo da preparação
+
+Nessa etapa as questões dos formulários do Censo são revisadas com o objetivo de aprimorar as questões, adequá-las às mudanças de conjuntura e atender a novas demandas.
+
+O primeiro formulário do Censo SUAS foi criado em 2007 como uma ficha de registro de caracterização básica dos CRAS, e foi denominado Censo CRAS. O SUAS foi expandindo as suas entregas e tipificando novos serviços, sendo necessário ampliar o Censo e criar novos formulários para obtenção de dados sobre essas novas entregas e serviços. Atualmente o Censo SUAS é composto por 14 formulários contendo aproximadamente 6 mil variáveis! A @tbl-formularios mostra esse percurso histórico da inclusão dos formulários temáticos.
+
+::: {#tbl-formularios}
+```{=html}
+<style type="text/css">
+.tg  {border-collapse:collapse;border-spacing:0;}
+.tg td{border-color:black;border-style:solid;border-width:1px;font-family:Arial, sans-serif;font-size:14px;
+  overflow:hidden;padding:10px 5px;word-break:normal;}
+.tg th{border-color:black;border-style:solid;border-width:1px;font-family:Arial, sans-serif;font-size:14px;
+  font-weight:normal;overflow:hidden;padding:10px 5px;word-break:normal;}
+.tg .tg-imi1{background-color:#aaaaaa;border-color:#000000;text-align:left;vertical-align:top}
+.tg .tg-wp8o{border-color:#000000;text-align:center;vertical-align:top}
+.tg .tg-nlcr{background-color:#aaaaaa;border-color:#000000;text-align:center;vertical-align:top}
+.tg .tg-73oq{border-color:#000000;text-align:left;vertical-align:top}
+</style>
+<table class="tg"><thead>
+  <tr>
+    <th class="tg-nlcr"><span style="font-weight:bold;font-style:italic">FORMULÁRIOS</span></th>
+    <th class="tg-wp8o"><span style="font-style:italic">2007 a 2008</span></th>
+    <th class="tg-wp8o"><span style="font-style:italic">2009</span></th>
+    <th class="tg-wp8o"><span style="font-style:italic">2010</span></th>
+    <th class="tg-wp8o"><span style="font-style:italic">2011</span></th>
+    <th class="tg-wp8o"><span style="font-style:italic">2012 a 2013</span></th>
+    <th class="tg-wp8o"><span style="font-style:italic">2014</span></th>
+    <th class="tg-wp8o"><span style="font-style:italic">2015 a 2016</span></th>
+    <th class="tg-wp8o"><span style="font-style:italic">2017</span></th>
+    <th class="tg-wp8o"><span style="font-style:italic">2018 a 2019</span></th>
+    <th class="tg-wp8o"><span style="font-style:italic">2020 a 2024</span></th>
+  </tr></thead>
+<tbody>
+  <tr>
+    <td class="tg-wp8o">CRAS</td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+  </tr>
+  <tr>
+    <td class="tg-wp8o">CREAS</td>
+    <td class="tg-73oq"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+  </tr>
+  <tr>
+    <td class="tg-wp8o">Gestão Estadual/Municipal</td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+  </tr>
+  <tr>
+    <td class="tg-wp8o">Conselho Estadual/Municipal</td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+  </tr>
+  <tr>
+    <td class="tg-wp8o">Rede Privada</td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+  </tr>
+  <tr>
+    <td class="tg-wp8o">Centro POP</td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+  </tr>
+  <tr>
+    <td class="tg-wp8o">Acolhimento</td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+  </tr>
+  <tr>
+    <td class="tg-wp8o">Centro de Convivência</td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+  </tr>
+  <tr>
+    <td class="tg-wp8o">Centro Dia e Similares</td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+  </tr>
+  <tr>
+    <td class="tg-wp8o">Família Acolhedora</td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+  </tr>
+  <tr>
+    <td class="tg-wp8o">Fundo de Assistência Social Estadual/Municipal</td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-imi1"></td>
+    <td class="tg-imi1"></td>
+  </tr>
+  <tr>
+    <td class="tg-wp8o">Postos do Cadastro Único</td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-73oq"></td>
+    <td class="tg-imi1"></td>
+  </tr>
+</tbody></table>
+```
+
+Histórico de inclusão dos formulários temáticos
+:::
+
+<!-- Ao longo desses 17 anos o Censo SUAS tem como principal finalidade retratar as estruturas de gestão e de oferta de serviços do SUAS, produzindo informações que subsidiem o planejamento da política, o aperfeiçoamento do sistema, a formação dos trabalhadores e a prestação de contas à sociedade. Assim, é possível, a partir de seus resultados, monitorar e gerar ações e medidas que objetivam a resolução de dificuldades e o aprimoramento da gestão. Cabe destacar que o Censo SUAS foi uma das iniciativas premiadas[^metodologia-1] na publicação de registro das dez ações premiadas no 16º Concurso Inovação na Gestão Pública Federal, há um breve relato histórico do Censo SUAS. -->
+
+<!-- [^metodologia-1]: Em ENAP (2011) -->
+
+<!-- Listamos abaixo os blocos de conteúdo de cada formulário do Censo SUAS 2023, destacando as mudanças em relação aos formulários do Censo SUAS 2022: -->
+
+Listamos abaixo os blocos de conteúdo de cada formulário do Censo SUAS 2024:
+
+1.  **Questionário Centro de Referência de Assistência Social (CRAS)**
+    i)  Identificação do CRAS
+    ii) Estrutura física do CRAS
+    iii) Serviço de Proteção e Atendimento Integral à Família (PAIF) <!-- * Na pergunta sobre ações e atividades desenvolvidas no âmbito do PAIF, incluída opção de informar apoio à regularização documental de migrantes e refugiados. -->
+    iv) Serviço de Convivência e Fortalecimento de Vínculos (SCFV)
+    v)  Serviços de PSB no domicílio para pessoas com deficiência e idosas
+    vi) Programa Primeira Infância no SUAS
+    vii) Equipe volante
+    viii) Benefícios socioassistenciais
+    ix) Cadastro Único
+    x)  Programa Bolsa Família
+    xi) Gestão e território
+    xii) Gestão de pessoas
+2.  **Questionário Centro de Referência Especializado em Assistência Social (CREAS)**
+    i)  Identificação do CREAS
+    ii) Estrutura física do CREAS
+    iii) Serviço de Proteção e Atendimento Especializado a Famílias e Indivíduos (PAEFI)
+    iv) Serviço de Proteção Social a Adolescentes em Cumprimento de Medida Socioeducativa de Liberdade Assistida (LA) e de Prestação de Serviços à Comunidade (PSC)
+    v)  Serviço Especializado em Abordagem Social
+    vi) Serviço de Proteção Social Especial para Pessoas com Deficiência, Idosas e suas Famílias
+    vii) Benefícios e Cadastro Único
+    viii) Gestão e território
+    ix) Articulação
+    x)  Gestão de pessoas
+3.  **Questionário Centro de Referência Especializado para Pessoas em Situação de Rua (Centro POP)**
+    i)  Identificação
+    ii) Estrutura física
+    iii) Serviço Especializado para Pessoas em Situação de Rua
+    iv) Serviço Especializado em Abordagem Social
+    v)  Benefícios, Cadastro Único e participação de usuárias/os
+    vi) Articulação
+    vii) Gestão de pessoas
+4.  **Questionário Unidades de Acolhimento**
+    i)  Identificação da Unidade de Acolhimento
+    ii) Caracterização da unidade
+    iii) Características das/os usuárias/os
+    iv) Serviço de acolhimento
+    v)  Estrutura física e área de localização da unidade
+    vi) Gestão de pessoas
+5.  **Questionário Centro de Convivência (unidades que executam Serviço de Convivência e Fortalecimento de Vínculos, exceto CRAS)**
+    i)  Identificação da unidade
+    ii) Caracterização da unidade
+    iii) Serviço e atividades
+    iv) Gestão
+    v)  Gestão do trabalho
+6.  **Questionário Centro Dia e similares**
+    i)  Identificação da unidade
+    ii) Caracterização da Unidade
+    iii) Estrutura física
+    iv) Serviços e atividades
+    v)  Perfil das/os usuárias/os
+    vi) Gestão de pessoas
+7.  **Questionário Unidades executoras do Serviço de Acolhimento em Família Acolhedora**
+    i)  Identificação da unidade
+    ii) Caracterização da unidade
+    iii) Características das/os acolhidas/os
+    iv) Serviço de acolhimento
+    v)  Famílias acolhedoras
+    vi) Estrutura física do serviço
+    vii) Gestão de pessoas
+8.  **Questionário Posto de Cadastro Único (locais com a finalidade central de realizar inclusão ou atualização cadastral do Cadastro Único e procedimentos afins)**
+    i)  Identificação do Posto do Cadastro Único
+    ii) Estrutura física
+    iii) Cadastro Único
+    iv) Programa Bolsa Família
+    v)  Outras atividades
+    vi) Gestão de pessoas
+9.  **Questionário Gestão Municipal (Secretaria Municipal de Assistência Social ou congênere)**
+    i)  Identificação do órgão gestor
+    ii) Estrutura administrativa
+    iii) Gestão do SUAS
+    iv) Serviços
+    v)  Programas e outras ações socioassistenciais
+    vi) Benefícios socioassistenciais, CadÚnico e transferência de renda
+    vii) Gestão do trabalho
+10. **Questionário Gestão Estadual (Secretaria Estadual de Assistência Social ou congênere)**
+    i)  Identificação do órgão gestor
+    ii) Estrutura administrativa e gestão do SUAS
+    iii) Serviços e benefícios
+    iv) Regionalização dos serviços de média e alta complexidade
+    v)  Plano de providência e apoio técnico
+    vi) Comissão Intergestores Bipartite (CIB)
+    vii) Gestão do trabalho
+11. **Questionário Fundo Municipal de Assistência Social**
+    i)  Identificação do fundo de assistência social
+    ii) Gestão orçamentária
+    iii) Gestão de recursos
+    iv) Recursos humanos
+12. **Questionário Fundo Estadual de Assistência Social**
+    i)  Identificação do fundo de assistência social
+    ii) Gestão orçamentária
+    iii) Cofinanciamento estadual
+    iv) Índice de Gestão Descentralizada do Programa Bolsa Família IGD-PBF
+    v)  Gestão de recursos
+    vi) Recursos humanos
+13. **Questionário Conselhos Municipais de Assistência Social (CMAS) e Conselho de Assistência Social do Distrito Federal (CAS/DF)**
+    i)  Identificação do conselho
+    ii) Regulação
+    iii) Infraestrutura do conselho
+    iv) Secretaria executiva
+    v)  Dinâmica de funcionamento
+    vi) Rede socioassistencial
+    vii) Composição do conselho
+    viii) Conselheiras/os
+14. **Questionário Conselhos Estaduais de Assistência Social (CEAS)**
+    i)  Identificação do conselho
+    ii) Regulação
+    iii) Infraestrutura do conselho
+    iv) Secretaria executiva
+    v)  Dinâmica de funcionamento
+    vi) Rede socioassistencial
+    vii) Composição do conselho
+    viii) Conselheiras/os
+
+<!-- Após essa fase, os formulários são tabulados e geração de códigos. É importante destacar que os códigos das variáveis mudam conforme alteração das perguntas (inclusão e exclusão). Este processo é um desafio para o acompanhamento das respostas ao longo dos anos, haja vista a inexistência de um código para a mesma variável. -->
+
+## Preenchimento dos formulários
+
+A coleta de dados envolve vários agentes públicos municipais e estaduais das gestões e do controle social do SUAS. De acordo com a [Norma Operacional Básica do Sistema Único de Assistência Social (NOB/SUAS 2012)](https://www.mds.gov.br/webarquivos/public/NOBSUAS_2012.pdf), a coordenação do processo de realização anual do Censo SUAS é de responsabilidades da área de Vigilância Socioassistencial da União, dos estados, do Distrito Federal e dos municípios, que devem zelar pela qualidade das informações coletadas.
+
+Os questionários são disponibilizados por meio de formulários eletrônico no portal SAGICAD. O preenchimento é realizado pelos órgãos gestores (estaduais, municipais e DF) e conselhos de assistência social (estaduais e municipais), por meio de usuários cadastrados na Rede SUAS. O prazo para o preenchimento dos formulários foram os indicados na @tbl-cronograma.
+
+::: {#tbl-cronograma}
+```{=html}
+<html>
+<head>
+<style>
+table, th, td {
+  border: 1px solid black;
+  border-collapse: collapse;
+}
+th {
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+<table style="width:100%">
+  <thead>
+    <tr>
+      <th style="width:60%">Questionário</th>
+      <th>Abertura</th>
+      <th>Encerramento</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CRAS</td>
+      <td rowspan="10" style="vertical-align: middle;">05/12/2024</td>
+      <td rowspan="10" style="vertical-align: middle;">30/12/2024</td>
+    </tr>
+    <tr>
+      <td>CREAS (municipal e regional)</td>
+    </tr>
+    <tr>
+      <td>Centro POP</td>
+    </tr>
+    <tr>
+      <td>Unidades de Acolhimento (municipal e estadual)</td>
+    </tr>
+    <tr>
+      <td>Centros de Convivência</td>
+    </tr>
+    <tr>
+      <td>Centro-Dia e Similares</td>
+    </tr>
+    <tr>
+      <td>Família Acolhedora</td>
+    </tr>
+    <tr>
+      <td>Posto de Cadastro Único</td>
+    </tr>
+    <tr>
+      <td>Gestão (municipal e estadual)</td>
+    </tr>
+    <tr>
+      <td>Fundos de Assistência (municipal e estadual)</td>
+    </tr>
+    <tr>
+      <td>Conselho (municipal e estadual)</td>
+      <td>06/12/2024</td>
+      <td>14/02/2025</td>
+    </tr>
+  </tbody>
+  <!-- <tbody> -->
+  <!--   <tr> -->
+  <!--     <td>Período de Retificação - todos os questionários abertos</td> -->
+  <!--     <td>05/dez/2023</td> -->
+  <!--     <td>08/dez/2023</td> -->
+  <!--   </tr> -->
+  <!-- </tbody> -->
+</table>
+</body>
+</html>
+```
+
+Cronograma de preenchimento do Censo SUAS 2024 por questionário.
+:::
+
+## Tabulação dos dados e análise
+
+Os dados coletados foram analisados quanto à integridade e consistência, e submetidos a processos de limpeza de dados e de organização da estrutura final. As bases de dados produzidas foram documentadas e disponibilizadas no [sítio do MDS](https://aplicacoes.mds.gov.br/sagi/snas/vigilancia/index2.php).
+
+Na análise dos resultados do Censo SUAS 2024 compreende-se o SUAS como política social por meio dos componentes sistêmicos da [Política Nacional de Assistência Social (PNAS)](https://bibliotecadigital.dth.api.gov.br/bitstream/123456789/1034/1/PNAS2004.pdf), conforme seu estágio de institucionalização, considerando o [II Plano Decenal](https://blog.mds.gov.br/redesuas/resolucao-no-7-de-18-de-maio-de-2016-2/). Dessa forma, esta publicação foi organizada nos seguintes eixos de análise:
+
+- **Gestão e Financiamento do SUAS:** panorama geral da gestão e do financiamento em estados e municípios, observando aspectos como a estrutura administrativa da gestão da Assistência Social, a atualização de normativos, o apoio de estados aos municípios, as atividades de cofinanciamento e transferência de recursos, funcionamento das instâncias de pactuação, entre outras.
+
+- **Unidades do SUAS:** apresenta informações a respeito das unidades da Assistência Social e sua evolução ao longo do tempo, sua estrutura e condições na perspectiva de acessibilidade e equipamentos disponíveis.
+
+- **Serviços e Benefícios ofertados pelo SUAS:** A integração dos serviços do SUAS no âmbito das proteções sociais, considerando a relação com o Cadastro Único, com os benefícios do SUAS e com os programas. Também é abordada a regionalização da Proteção Social Especial.
+
+- **Gestão do Trabalho e Recursos Humanos no SUAS:** apresenta um panorama geral da situação das trabalhadoras e trabalhadores do SUAS, tanto nas unidades da Assistência Social, quanto nas gestões municipais, estaduais e do Distrito Federal, apresentando informações sobre quantitativo, tipo de vínculo trabalhista, escolaridade e outros aspectos referentes à gestão do trabalho e sua evolução ao longo dos anos.
+
+- **Participação e Controle Social no SUAS:** apresenta os resultados apurados pelo Censo SUAS para os conselhos municipais e estaduais de assistência social, considerando a estrutura administrativa, a dinâmica de funcionamento e a composição.
+
+### Produção da publicação
+
+A partir da retomada em 2022 desta série anual de publicações sobre o Censo SUAS (após uma pausa a partir de 2018) a publicação passou a ser produzida em "R Markdown" utilizando o ["Quarto"](https://quarto.org/)). Esta inovação teve como objetivo garantir maior consistência dos dados e gráficos produzidos ao longo dos anos, pelo registro exato, na linguagem R, do processo utilizado na geração de cada dado e cada gráfico. Teve como objetivo também facilitar a produção da publicação pela integração do código para geração dos dados e gráficos com os textos, facilitando também a correção de erros e a atualização da publicação.
+
+A publicação é escrita em arquivos no formato de documento do Quarto (.qmd), que contém texto no formato Markdown mesclado com pedaços de código em R e HTML para geração dos dados e gráficos. Cada capítulo da publicação está em um arquivo ".qmd", e esses arquivos são partes de um projeto que gera a publicação completa, pronta, como você está visualizando.
+
+Além disso, em 2022 a publicação foi disponibilizada em versão eletrônica online (em HTML), além da versão impressa tradicional utilizada até então, e a partir de 2023 apenas na versão eletrônica online. Estas publicações eletrônicas no formato HTML são mais adequadas para leitura em telas, pois se ajustam ao tamanho e formato da tela utilizada.
+
+O formato eletrônico utilizado possibilita também a integração de outras funcionalidades, como o acesso ao código fonte utilizado para geração da publicação, que está disponibilizado em um repositório de acesso público na plataforma GitHub. O ícone do GitHub junto ao título da publicação dá acesso à pasta do repositório que contém todo o código desta publicação. Também é possível acessar diretamente o arquivo específico com o código da página sendo visualizada, pelo "link" embaixo do índice da página (à direita), que diz "Ver o código fonte".
+
+Quem tem conhecimento da linguagem R pode verificar os códigos utilizados para geração da publicação e utilizá-los para gerar novos gráficos atendendo a necessidades específicas. Também foi adicionado à publicação um "link", logo abaixo de "Ver o código fonte", chamado "Criar uma issue", através do qual é possível colaborar com a publicação apontando algum problema no código R, no texto, ou fazer sugestões de melhorias ou acréscimos.
+
+As ferramentas utilizadas, "RMarkdown" e "Quarto", foram escolhidas também por serem Software Livre, facilitando essa troca colaborativa por não demandar a compra de ferramentas de código proprietário específicas.

@@ -1,0 +1,2312 @@
+```{r}
+source("_setup.R")
+source("_funcoes.R")
+source("_ge.R")
+source("_gm.R")
+source("_feas.R")
+source("_fmas.R")
+source("_cras.R")
+source("_creas.R")
+source("_cpop.R")
+source("_posto_cadunico.R")
+```
+
+# Gestão e Financiamento
+
+O Sistema Único de Assistência Social (SUAS) é definido pela [Lei Orgânica da Assistência Social (LOAS)](http://www.planalto.gov.br/ccivil_03/Leis/L8742compilado.htm) como um sistema descentralizado e participativo que organiza a gestão das ações na área de assistência social a partir das diretrizes: descentralização político administrativa, participação social e primazia da responsabilidade do Estado na condução da política de assistência social. Assim, tem como um de seus objetivos a consolidação da gestão compartilhada dos três entes federados.
+
+A LOAS, a [Norma Operacional Básica da Assistência Social - NOB/SUAS 2012](http://www.mds.gov.br/webarquivos/arquivo/assistencia_social/nob_suas.pdf) e outros normativos que regulam a Assistência Social definem as responsabilidades da União, estados, Distrito Federal e municípios no âmbito da gestão compartilhada, que incluem o cofinanciamento de serviços, programas e ações da Assistência Social. Estão previstas ainda instâncias de pactuação e interlocução entre os três entes federados: a Comissão Intergestores Bipartite (CIB), da qual participam representantes de estados e municípios, e a Comissão Intergestores Tripartite (CIT), da qual participam, além de estados e municípios, representantes do Governo Federal.
+
+## Estrutura Administrativa, Normas e Planejamento
+
+A partir das informações contidas no Censo SUAS é possível ter um panorama geral da gestão e do financiamento em estados e municípios. Este panorama pode ser obtido pela observação de aspectos da estrutura administrativa da gestão da Assistência Social, da institucionalização da política através de lei, do apoio de estados aos municípios, das ações de cofinanciamento e transferência de recursos, do funcionamento das instâncias de pactuação, entre outros.
+
+A estrutura administrativa na Política de Assistência Social e a constituição de setores essenciais são elementos importantes para a gestão do SUAS. No âmbito da gestão estadual percebe-se que desde 2012 há uma redução de secretarias estaduais exclusivas de Assistência Social. Em 2012, 8 estados (Acre, Amazonas, Pará, Amapá, Piauí, Paraíba, Sergipe e São Paulo) tinham secretarias estaduais exclusivas da área de assistência social. Esse número se reduziu até chegar em apenas **2 estados** em 2018, mesmo número observado em 2024, quando o Estado do **Amapá** se somou ao Estado do **Amazonas** após 3 anos em que apenas o Estado do Amazonas tinha **secretaria estadual exclusiva da área de assistência social**.
+
+```{r fig-estados_sec_exc, fig.cap = "Percentual de estados quanto à característica de estrutura administrativa de Assistência Social - Brasil, 2012 a 2024", fig.footer = "Fonte: MDS, Censo SUAS"}
+
+# Avaliar fazer o gráfico apenas com o percentual das secretarias exclusivas.
+# Avaliar fazer gráficos de estado com quantidade em vez de percentual
+
+estados_sec_exc  = function(df, q, ano){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+
+  df %>%
+    select("Nível" = !! q) %>%
+    mutate(Nível = case_when(
+      Nível == "Secretaria estadual exclusiva da Área de Assistência Social"~"Secretaria estadual exclusiva da área de Assistência Social",
+      TRUE ~ Nível)) %>%
+    filter(!is.na(Nível)) %>%
+    mutate(Nível = factor(Nível, levels = c(
+      "Secretaria estadual exclusiva da área de Assistência Social",
+      "Secretaria estadual em conjunto com outras políticas setoriais"))) %>%
+
+#    filter(Nível == "Secretaria estadual exclusiva da área de Assistência Social") %>%
+
+    group_by(Nível) %>%
+#    summarise(n=n())
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    mutate(Categoria = !! ano)
+}
+
+grafico <- estados_sec_exc(ge_2012, q1, "2012") %>%
+  bind_rows(estados_sec_exc(ge_2013, q1, "2013")) %>%
+  bind_rows(estados_sec_exc(ge_2014, q1, "2014")) %>%
+  bind_rows(estados_sec_exc(ge_2015, q1, "2015")) %>%
+  bind_rows(estados_sec_exc(ge_2016, q1, "2016")) %>%
+  bind_rows(estados_sec_exc(ge_2017, q1, "2017")) %>%
+  bind_rows(estados_sec_exc(ge_2018, q_1,"2018")) %>%
+  bind_rows(estados_sec_exc(ge_2019, q1, "2019")) %>%
+  bind_rows(estados_sec_exc(ge_2020, q1, "2020")) %>%
+  bind_rows(estados_sec_exc(ge_2021, q1, "2021")) %>%
+  bind_rows(estados_sec_exc(ge_2022, q1, "2022")) %>%
+  bind_rows(estados_sec_exc(ge_2023, q1, "2023")) %>%
+  bind_rows(estados_sec_exc(ge_2024, q1, "2024")) %>%
+
+  f_grafico_col_stack_percent(Categoria, Percentual, Nível, 2)
+#  f_grafico_col_numero(Categoria, n)
+
+grafico
+```
+
+O @fig-estados-caracteristica-secretaria mostra a quantidade de outras políticas setoriais que estão incorporadas nas pastas da Assistência Social estaduais. Vemos que na maioria dos estados a **Secretaria Estadual** responsável pela área **de Assistência Social incorpora outras duas ou três políticas setoriais**.
+
+```{r fig-estados-caracteristica-secretaria, fig.cap = "Quantidade de Secretarias Estaduais de acordo com composição administrativa em conjunto com outras políticas setoriais - Brasil, 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+
+nao0_sim1 = function(df, q){
+  q <- enquo(q)
+
+  df %>%
+    mutate(!! q := case_when(!! q == "Não"~0, !! q == "Sim"~1))
+}
+
+grafico <- ge_2024 %>%
+  select(q1,q2_1,q2_2,q2_3,q2_4,q2_5,q2_6,q2_7,q2_99) %>%
+  filter(!is.na(q1)) %>%
+  nao0_sim1(q2_1) %>%
+  nao0_sim1(q2_2) %>%
+  nao0_sim1(q2_3) %>%
+  nao0_sim1(q2_4) %>%
+  nao0_sim1(q2_5) %>%
+  nao0_sim1(q2_6) %>%
+  nao0_sim1(q2_7) %>%
+  nao0_sim1(q2_99) %>%
+  mutate(q2=q2_1+q2_2+q2_3+q2_4+q2_5+q2_6+q2_7+q2_99) %>%
+  group_by(q1,q2) %>%
+  summarise(n=n()) %>%
+  ungroup() %>%
+  mutate(q1=case_when(q2==1~"Secretaria estadual em conjunto com uma política setorial",
+                      q2==2~"Secretaria estadual em conjunto com duas políticas setoriais",
+                      q2==3~"Secretaria estadual em conjunto com três políticas setoriais",
+                      q2==4~"Secretaria estadual em conjunto com quatro políticas setoriais",
+                      q2>=5~"Secretaria estadual em conjunto com cinco ou mais políticas setoriais",
+                      TRUE ~ q1)) %>%
+  mutate(q2=case_when(is.na(q2)~0, TRUE~q2)) %>%
+  group_by(q1,q2) %>%
+  summarise(n=sum(n)) %>%
+  ungroup() %>%
+  mutate(per=`n`/sum(`n`)) %>%
+  arrange(q2) %>%
+  mutate(q1=str_wrap(q1,width=35)) %>%
+  mutate(q1=factor(q1, levels=q1)) %>%
+
+#  f_grafico_pizza_percent(per, q1)
+  
+  f_grafico_col_numero_flip(q1, n)
+
+grafico
+```
+
+Na estrutura administrativa da Assistência Social nos municípios observa-se em 2024 uma redução em relação a 2023, de 81,6% para **80,8%**, no percentual de municípios que possuem **secretaria municipal exclusiva da área de Assistência Social** (@fig-sec-munic-exc). Ainda assim é um percentual maior do que os percentuais registrados entre 2012 a 2019, período em que esse percentual oscilou entre 76,6% e 79,3% (de 2020 a 2022 essa pergunta foi retirada do formulário da Gestão Municipal).
+
+```{r fig-sec-munic-exc, fig.cap = "Percentual de Secretarias Municipais quanto a caracteristica de estrutura administrativa - Brasil, 2012 a 2024", fig.footer = "Fonte: MDS, Censo SUAS"}
+
+
+sec_munic_exc  = function(df, q, ano){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+
+  w_nivel <- 52
+  df %>%
+    select("Nível" = !! q) %>%
+    mutate(Nível = case_when(
+      Nível == "Setor/Coordenadoria/Assessoria subordinado diretamente ao Gabinete do(a) Prefeito(a)" |
+      Nível == "Setor/Coordenadoria/Assessoria subordinado diretamente ao Gabinete do(a) Prefeito(a)|" |
+      Nível == "Setor/Coordenadoria/Assessoria subordinado diretamente ao Gabinete da(o) Prefeita(o)" |  
+      Nível == "Setor subordinado diretamente à chefia do Executivo"~"Setor/Coordenadoria/Assessoria subordinado/a diretamente ao Gabinete da/o Prefeita/o",
+      Nível == "Setor subordinado a outra secretaria"~"Secretaria municipal em conjunto com outras políticas setoriais",
+      TRUE ~ Nível)) %>%
+    filter(!is.na(Nível)) %>%
+    mutate(Nível=str_wrap(Nível, width=w_nivel)) %>%
+    mutate(Nível = factor(Nível, levels = str_wrap(c(
+      "Secretaria municipal exclusiva da área de Assistência Social",
+      "Setor/Coordenadoria/Assessoria subordinado/a diretamente ao Gabinete da/o Prefeita/o",
+      "Fundação Pública",
+      "Secretaria municipal em conjunto com outras políticas setoriais"),
+      width=w_nivel))) %>%
+
+    group_by(Nível) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    mutate("Categoria" = !! ano)
+}
+
+grafico <-
+  sec_munic_exc(gm_2012, q1, "2012") %>%
+  bind_rows(sec_munic_exc(gm_2013, q1, "2013")) %>%
+  bind_rows(sec_munic_exc(gm_2014, q1, "2014")) %>%
+  bind_rows(sec_munic_exc(gm_2015, q1, "2015")) %>%
+  bind_rows(sec_munic_exc(gm_2016, q1, "2016")) %>%
+  bind_rows(sec_munic_exc(gm_2017, q1, "2017")) %>%
+  bind_rows(sec_munic_exc(gm_2018, q_1,"2018")) %>%
+  bind_rows(sec_munic_exc(gm_2019, q1, "2019")) %>%
+ # bind_rows(sec_munic_exc(gm_2020, q1, "2020")) %>% 
+ # bind_rows(sec_munic_exc(gm_2021, q1, "2021")) %>% 
+ # bind_rows(sec_munic_exc(gm_2022, q1, "2022")) %>% 
+   bind_rows(sec_munic_exc(gm_2023, q1, "2023")) %>% 
+   bind_rows(sec_munic_exc(gm_2024, q1, "2024")) %>% 
+  
+  f_grafico_col_stack_percent(Categoria, Percentual, Nível, 2)
+
+grafico
+```
+
+<!-- Retirei a referência abaixo ao Pacto de aprimoramento Estadual do SUAS da Resolução CNAS Nº2, de 16 de março de 2017 porque esse pacto se referia ao quadriênio 2016 a 2019. Procurei uma resolução CNAS com um pacto para o quadriênio atual e não encontrei, a página que fala sobre isso no site do Ministério, apesar de publicada em dezembro de 2019, e atualizada em dezembro de 2023, ainda cita o pacto anterior, com vigência até 2015: https://www.gov.br/mds/pt-br/acoes-e-programas/suas/gestao-do-suas/pacto-de-aprimoramento-do-suas -->
+
+```{=html}
+<!-- Alguns órgãos gestores estaduais constituíram as áreas de assistência social como subdivisões administrativas em sua estrutura, como superintendências, departamentos, gerências, coordenações, dentre outras. De acordo com o último Pacto de aprimoramento Estadual do SUAS[^gestao-6] umas das prioridades para o aperfeiçoamento institucional é possuir na estrutura administrativa das seguintes áreas:
+
+[^gestao-6]: Resolução CNAS Nº2, de 16 de março de 2017
+
+1)  Proteção Social Básica;
+2)  Proteção Social Especial de Média e Alta Complexidade;
+3)  Gestão do SUAS, com suas subdivisões de Vigilância Socioassistencial, Regulação do SUAS e Gestão do Trabalho; e
+4)  Gestão do Fundo Estadual de Assistência Social - FEAS. -->
+```
+
+Para o aprimoramento da gestão do SUAS entende-se ser necessário que as diversas áreas da Assistência Social sejam constituídas formalmente na estrutura do órgão gestor. Alguns órgãos gestores estaduais constituíram as áreas de assistência social como subdivisões administrativas em sua estrutura, como superintendências, departamentos, gerências, coordenações, dentre outras.
+
+No @fig-uf_subd observamos que tem avançado a constituição formal das áreas da Assistência Social na estrutura administrativa dos órgãos gestores estaduais. Em 2024, a única área que não avançou em relação a 2023 foi a de Gestão do Cadastro Único e Programa Bolsa Família, que caiu de 21 para 20 estados com esta subdivisão administrativa constituída formalmente na estrutura do órgão gestor. Mesmo assim, manteve-se constituída em 100% dos estados, quando considerada também a constituição informal.
+
+As áreas mais instituídas formalmente na estrutura do órgão gestor dos estados em 2024 são: Proteção Social Básica e Proteção Social Especial, Gestão Financeira e Orçamentária e Gestão do SUAS, todas tendo 92,3% dos estados (24 estados) com essas áreas constituídas formalmente. Destaca-se em 2024 o **avanço da constituição formal da área de Regulação do SUAS, subindo de 42,3% dos estados em 2023 para 69,2% em 2024**.
+
+```{r fig-uf_subd, fig.cap = "Percentual de estados segundo constituição de subdivisões administrativas na estrutura do órgão gestor - Brasil; 2012, 2018, 2023 e 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+#| fig-height: 8
+
+# Avaliar se gráficos de estados não ficariam melhor em quantidade em vez de percentual
+
+w_grupo <- 22
+
+uf_subd= function(df, q, ano, cod_categoria){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+  cod_categoria <- quo_name(cod_categoria)
+
+  categoria <- case_when(
+    !! cod_categoria == "1"~"Gestão do SUAS",
+    !! cod_categoria == "2"~"Vigilância Socioassistencial (inclusive áreas de monitoramento e avaliação)",
+    !! cod_categoria == "3"~"Gestão do Trabalho",
+    !! cod_categoria == "4"~"Gestão Financeira e Orçamentária",
+    !! cod_categoria == "5"~"Proteção Social Básica",
+    !! cod_categoria == "6"~"Proteção Social Especial",
+    !! cod_categoria == "7"~"Gestão de Benefícios Assistenciais (BPC, Benefícios Eventuais)",
+    !! cod_categoria == "8"~"Gestão do Cadastro Único e Programa Bolsa Família",
+    !! cod_categoria == "9"~"Regulação do SUAS",
+    !! cod_categoria == "10"~"Programa Criança Feliz")
+
+  df %>%
+    select("Grupo" = !! q) %>%
+#    filter(!is.na(!! q)) %>%
+    group_by(Grupo) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    mutate(Grupo = case_when(
+      Grupo=="Sim, na estrutura formal do órgão gestor"~"Constituída formalmente",
+      Grupo=="Sim, de maneira informal"~"Constituída informalmente",
+      TRUE ~ Grupo)) %>%
+    mutate(Grupo=str_wrap(Grupo, width=w_grupo)) %>%
+    mutate(Grupo = factor(Grupo, levels = str_wrap(c(
+      "Constituída formalmente",
+      "Constituída informalmente",
+      "Não constituída"),
+      width=w_grupo))) %>%
+#    mutate(Grupo = factor(Grupo, levels = c(
+#      "Constituída formalmente",
+#      "Constituída informalmente",
+#      "Não constituída"))) %>%
+    mutate("Categoria" = categoria, "Ano" = !! ano)
+}
+
+tabela <- 
+  uf_subd(ge_2012,q5_1,"2012","5") %>%
+  bind_rows(uf_subd(ge_2012,q5_2,"2012","6")) %>%
+  bind_rows(uf_subd(ge_2012,q5_3,"2012","8")) %>%
+  bind_rows(uf_subd(ge_2012,q5_4,"2012","7")) %>%
+  bind_rows(uf_subd(ge_2012,q5_5,"2012","1")) %>%
+  bind_rows(uf_subd(ge_2012,q5_6,"2012","4")) %>%
+  bind_rows(uf_subd(ge_2012,q5_7,"2012","3")) %>%
+  bind_rows(uf_subd(ge_2012,q5_8,"2012","2")) %>%
+
+   #2013 está com categoria diferente no censo suas
+  
+  #bind_rows(uf_subd(ge_2014,q3_1,"2014","1")) %>%
+  #bind_rows(uf_subd(ge_2014,q3_2,"2014","2")) %>%
+  #bind_rows(uf_subd(ge_2014,q3_3,"2014","3")) %>%
+  #bind_rows(uf_subd(ge_2014,q3_5,"2014","4")) %>%
+  #bind_rows(uf_subd(ge_2014,q3_6,"2014","5")) %>%
+  #bind_rows(uf_subd(ge_2014,q3_7,"2014","6")) %>%
+  #bind_rows(uf_subd(ge_2014,q3_9,"2014","7")) %>%
+  #bind_rows(uf_subd(ge_2014,q3_8,"2014","8")) %>%
+  #bind_rows(uf_subd(ge_2014,q3_4,"2014","9")) %>%
+ 
+#  bind_rows(uf_subd(ge_2015,q3_1,"2015","1")) %>%
+#  bind_rows(uf_subd(ge_2015,q3_2,"2015","2")) %>%
+#  bind_rows(uf_subd(ge_2015,q3_3,"2015","3")) %>%
+#  bind_rows(uf_subd(ge_2015,q3_3,"2015","4")) %>%
+#  bind_rows(uf_subd(ge_2015,q3_5,"2015","5")) %>%
+#  bind_rows(uf_subd(ge_2015,q3_6,"2015","6")) %>%
+#  bind_rows(uf_subd(ge_2015,q3_7,"2015","7")) %>%
+#  bind_rows(uf_subd(ge_2015,q3_8,"2015","8")) %>%
+#  bind_rows(uf_subd(ge_2015,q3_4,"2015","9")) %>%
+
+  #2016 não foi realizado está pergunta
+
+  #bind_rows(uf_subd(ge_2017,q3_1,"2017","1")) %>%
+  #bind_rows(uf_subd(ge_2017,q3_2,"2017","2")) %>%
+  #bind_rows(uf_subd(ge_2017,q3_3,"2017","3")) %>%
+  #bind_rows(uf_subd(ge_2017,q3_5,"2017","4")) %>%
+  #bind_rows(uf_subd(ge_2017,q3_6,"2017","5")) %>%
+  #bind_rows(uf_subd(ge_2017,q3_7,"2017","6")) %>%
+  #bind_rows(uf_subd(ge_2017,q3_9,"2017","7")) %>%
+  #bind_rows(uf_subd(ge_2017,q3_8,"2017","8")) %>%
+  #bind_rows(uf_subd(ge_2017,q3_4,"2017","9")) %>%
+  
+  bind_rows(uf_subd(ge_2018,q_3_1,"2018","1")) %>%
+  bind_rows(uf_subd(ge_2018,q_3_2,"2018","2")) %>%
+  bind_rows(uf_subd(ge_2018,q_3_3,"2018","3")) %>%
+  bind_rows(uf_subd(ge_2018,q_3_5,"2018","4")) %>%
+  bind_rows(uf_subd(ge_2018,q_3_6,"2018","5")) %>%
+  bind_rows(uf_subd(ge_2018,q_3_7,"2018","6")) %>%
+  bind_rows(uf_subd(ge_2018,q_3_9,"2018","7")) %>%
+  bind_rows(uf_subd(ge_2018,q_3_8,"2018","8")) %>%
+  bind_rows(uf_subd(ge_2018,q_3_4,"2018","9")) %>%
+
+  #bind_rows(uf_subd(ge_2019,q3_1,"2019","1")) %>%
+  #bind_rows(uf_subd(ge_2019,q3_2,"2019","2")) %>%
+  #bind_rows(uf_subd(ge_2019,q3_3,"2019","3")) %>%
+  #bind_rows(uf_subd(ge_2019,q3_5,"2019","4")) %>%
+  #bind_rows(uf_subd(ge_2019,q3_6,"2019","5")) %>%
+  #bind_rows(uf_subd(ge_2019,q3_7,"2019","6")) %>%
+  #bind_rows(uf_subd(ge_2019,q3_9,"2019","7")) %>%
+  #bind_rows(uf_subd(ge_2019,q3_8,"2019","8")) %>%
+  #bind_rows(uf_subd(ge_2019,q3_4,"2019","9")) %>%
+  
+#  bind_rows(uf_subd(ge_2020,q3_1,"2020","1")) %>%
+#  bind_rows(uf_subd(ge_2020,q3_2,"2020","2")) %>%
+#  bind_rows(uf_subd(ge_2020,q3_3,"2020","3")) %>%
+#  bind_rows(uf_subd(ge_2020,q3_5,"2020","4")) %>%
+#  bind_rows(uf_subd(ge_2020,q3_6,"2020","5")) %>%
+#  bind_rows(uf_subd(ge_2020,q3_7,"2020","6")) %>%
+#  bind_rows(uf_subd(ge_2020,q3_9,"2020","7")) %>%
+#  bind_rows(uf_subd(ge_2020,q3_8,"2020","8")) %>%
+#  bind_rows(uf_subd(ge_2020,q3_4,"2020","9")) %>%
+  
+  #bind_rows(uf_subd(ge_2021,q3_1,"2021","1")) %>%
+  #bind_rows(uf_subd(ge_2021,q3_2,"2021","2")) %>%
+  #bind_rows(uf_subd(ge_2021,q3_3,"2021","3")) %>%
+  #bind_rows(uf_subd(ge_2021,q3_5,"2021","4")) %>%
+  #bind_rows(uf_subd(ge_2021,q3_6,"2021","5")) %>%
+  #bind_rows(uf_subd(ge_2021,q3_7,"2021","6")) %>%
+  #bind_rows(uf_subd(ge_2021,q3_9,"2021","7")) %>%
+  #bind_rows(uf_subd(ge_2021,q3_8,"2021","8")) %>%
+  #bind_rows(uf_subd(ge_2021,q3_4,"2021","9")) %>%
+  
+  #bind_rows(uf_subd(ge_2022,q3_1,"2022","1")) %>%
+  #bind_rows(uf_subd(ge_2022,q3_2,"2022","2")) %>%
+  #bind_rows(uf_subd(ge_2022,q3_3,"2022","3")) %>%
+  #bind_rows(uf_subd(ge_2022,q3_5,"2022","4")) %>%
+  #bind_rows(uf_subd(ge_2022,q3_6,"2022","5")) %>%
+  #bind_rows(uf_subd(ge_2022,q3_7,"2022","6")) %>%
+  #bind_rows(uf_subd(ge_2022,q3_9,"2022","7")) %>%
+  #bind_rows(uf_subd(ge_2022,q3_8,"2022","8")) %>%
+  #bind_rows(uf_subd(ge_2022,q3_4,"2022","9")) %>%
+  
+  bind_rows(uf_subd(ge_2023,q3_1,"2023","1")) %>%
+  bind_rows(uf_subd(ge_2023,q3_2,"2023","2")) %>%
+  bind_rows(uf_subd(ge_2023,q3_3,"2023","3")) %>%
+  bind_rows(uf_subd(ge_2023,q3_5,"2023","4")) %>%
+  bind_rows(uf_subd(ge_2023,q3_6,"2023","5")) %>%
+  bind_rows(uf_subd(ge_2023,q3_7,"2023","6")) %>%
+  bind_rows(uf_subd(ge_2023,q3_9,"2023","7")) %>%
+  bind_rows(uf_subd(ge_2023,q3_8,"2023","8")) %>%
+  bind_rows(uf_subd(ge_2023,q3_4,"2023","9")) %>%
+  
+  bind_rows(uf_subd(ge_2024,q3_1,"2024","1")) %>%
+  bind_rows(uf_subd(ge_2024,q3_2,"2024","2")) %>%
+  bind_rows(uf_subd(ge_2024,q3_3,"2024","3")) %>%
+  bind_rows(uf_subd(ge_2024,q3_5,"2024","4")) %>%
+  bind_rows(uf_subd(ge_2024,q3_6,"2024","5")) %>%
+  bind_rows(uf_subd(ge_2024,q3_7,"2024","6")) %>%
+  bind_rows(uf_subd(ge_2024,q3_9,"2024","7")) %>%
+  bind_rows(uf_subd(ge_2024,q3_8,"2024","8")) %>%
+  bind_rows(uf_subd(ge_2024,q3_4,"2024","9")) %>%
+  
+  
+#  ungroup() %>%
+  mutate(Categoria=str_wrap(Categoria,width=28))
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  filter(Grupo == str_wrap("Constituída formalmente", width=w_grupo)) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_stack_percent_flip_2_x_groups(Categoria, Ano, Percentual, Grupo, 1)
+
+grafico
+```
+
+<!-- Retirei a referência abaixo ao Pacto de aprimoramento do SUAS da 124ª reunião ordinária da CIT porque esse pacto se referia ao quadriênio 2014 a 2017. Procurei uma resolução CNAS com um pacto para o quadriênio atual e não encontrei, a página que fala sobre isso no site do Ministério, apesar de publicada em dezembro de 2019, e atualizada em dezembro de 2023, ainda cita o pacto do quadriênio 2014 a 2017: https://www.gov.br/mds/pt-br/acoes-e-programas/suas/gestao-do-suas/pacto-de-aprimoramento-do-suas -->
+
+```{=html}
+<!-- No que se refere aos municípios, a última pactuação sobre estrutura administrativa a partir dos portes populacionais dos municípios[^gestao-7] prevê:
+
+[^gestao-7]: 124ª reunião ordinária da CIT - Pacto de Aprimoramento do SUAS
+
+-   **Municípios de pequeno I e II e médio porte:** 100% dos municípios com instituição formal, na estrutura do órgão gestor de assistência social, as áreas constituídas de Proteção Social Básica, Proteção Social Especial e a área de Gestão do SUAS com competência de Vigilância Socioassistencial.
+
+-   **Municípios de grande porte e metrópole:** 100% dos municípios com instituição formal, na estrutura do órgão gestor de assistência social, áreas constituídas de Proteção Social Básica, Proteção Social Especial, com subdivisão de Média e Alta Complexidade, Gestão Financeira e Orçamentária, Gestão de Benefícios Assistenciais e Transferência de Renda, área de Gestão do SUAS com competência de: Gestão do Trabalho, Regulação do SUAS e Vigilância Socioassistencial. -->
+```
+
+No que se refere aos **municípios**, o @fig-munic_sub mostra **crescimento da constituição formal de todas as áreas administrativas**. As áreas do SUAS com maior percentual de constituição formal nos órgãos gestores municipais são, em ordem decrescente: Gestão do Cadastro Único e Programa Bolsa Família, Proteção Social Básica e Gestão do SUAS.
+
+Já as áreas que possuem os menores percentuais de constituição formal são as de Gestão do Trabalho, de Vigilância Socioassistencial, de Regulação do SUAS e de Proteção Social Especial. A constituição da área de Proteção Social Especial é recomendada independente da presença de CREAS, e vem crescendo ano a ano, chegando em 2024 a 58,1% dos municípios com constituição formal desta área.
+
+```{r fig-munic_sub, fig.cap = "Distribuição dos órgãos gestores municipais segundo constituição/formalização de subdivisões administrativas - Brasil; 2012, 2018, 2023 e 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+#| fig-height: 6
+
+w_grupo <- 22
+
+munic_sub= function(df, q, ano, cod_categoria){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+  cod_categoria <- quo_name(cod_categoria)
+
+
+  categoria <- case_when(
+    !! cod_categoria == "1"~"Gestão do SUAS",
+    !! cod_categoria == "2"~"Vigilância Socioassistencial (inclusive áreas de monitoramento e avaliação)",
+    !! cod_categoria == "3"~"Gestão do Trabalho",
+    !! cod_categoria == "4"~"Gestão Financeira e Orçamentária",
+    !! cod_categoria == "5"~"Proteção Social Básica",
+    !! cod_categoria == "6"~"Proteção Social Especial",
+    !! cod_categoria == "7"~"Gestão de Benefícios Assistenciais (BPC, Benefícios Eventuais)",
+    !! cod_categoria == "8"~"Gestão do Cadastro Único e Programa Bolsa Família",
+    !! cod_categoria == "9"~"Regulação do SUAS")
+
+  df %>%
+    select("Grupo" = !! q) %>%
+    filter(!is.na(Grupo)) %>%
+    group_by(Grupo) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    mutate(Grupo = case_when(
+      Grupo=="Sim, na estrutura formal do órgão gestor"~"Constituída formalmente",
+      Grupo=="Sim, de maneira informal"~"Constituída informalmente",
+      TRUE ~ Grupo)) %>%
+    mutate(Grupo=str_wrap(Grupo, width=w_grupo)) %>%
+    mutate(Grupo = factor(Grupo, levels = str_wrap(c(
+      "Constituída formalmente",
+      "Constituída informalmente",
+      "Não constituída"),
+      width=w_grupo))) %>%
+    mutate("Categoria" = categoria, "Ano" = !! ano)
+}
+
+tabela <- 
+   munic_sub(gm_2012,q3f,"2012","1") %>%
+   bind_rows(munic_sub(gm_2012,q3i,"2012","2")) %>%
+   #bind_rows(munic_sub(gm_2012,q3j,"2012","2")) %>%
+   bind_rows(munic_sub(gm_2012,q3g,"2012","3")) %>%
+   bind_rows(munic_sub(gm_2012,q3c,"2012","4")) %>%
+   bind_rows(munic_sub(gm_2012,q3a,"2012","5")) %>%
+   bind_rows(munic_sub(gm_2012,q3b,"2012","6")) %>%
+   bind_rows(munic_sub(gm_2012,q3e,"2012","7")) %>%
+
+   #queria somar q3i + q3j pois representa mesma informação consolidada.
+
+#   bind_rows(munic_sub(gm_2017,q3.1,"2017","1")) %>%
+#   bind_rows(munic_sub(gm_2017,q3.2,"2017","2")) %>%
+#   bind_rows(munic_sub(gm_2017,q3.3,"2017","3")) %>%
+#   bind_rows(munic_sub(gm_2017,q3.5,"2017","4")) %>%
+#   bind_rows(munic_sub(gm_2017,q3.6,"2017","5")) %>%
+#   bind_rows(munic_sub(gm_2017,q3.7,"2017","6")) %>%
+#   bind_rows(munic_sub(gm_2017,q3.9,"2017","7")) %>%
+#   bind_rows(munic_sub(gm_2017,q3.8,"2017","8")) %>%
+#   bind_rows(munic_sub(gm_2017,q3.4,"2017","9")) %>%
+
+   bind_rows(munic_sub(gm_2018,q_3_1,"2018","1")) %>%
+   bind_rows(munic_sub(gm_2018,q_3_2,"2018","2")) %>%
+   bind_rows(munic_sub(gm_2018,q_3_3,"2018","3")) %>%
+   bind_rows(munic_sub(gm_2018,q_3_5,"2018","4")) %>%
+   bind_rows(munic_sub(gm_2018,q_3_6,"2018","5")) %>%
+   bind_rows(munic_sub(gm_2018,q_3_7,"2018","6")) %>%
+   bind_rows(munic_sub(gm_2018,q_3_9,"2018","7")) %>%
+   bind_rows(munic_sub(gm_2018,q_3_8,"2018","8")) %>%
+   bind_rows(munic_sub(gm_2018,q_3_4,"2018","9")) %>%
+
+#  bind_rows(munic_sub(gm_2019,q3_1,"2019","1")) %>%
+#  bind_rows(munic_sub(gm_2019,q3_2,"2019","2")) %>%
+#  bind_rows(munic_sub(gm_2019,q3_3,"2019","3")) %>%
+#  bind_rows(munic_sub(gm_2019,q3_5,"2019","4")) %>%
+#  bind_rows(munic_sub(gm_2019,q3_6,"2019","5")) %>%
+#  bind_rows(munic_sub(gm_2019,q3_7,"2019","6")) %>%
+#  bind_rows(munic_sub(gm_2019,q3_9,"2019","7")) %>%
+#  bind_rows(munic_sub(gm_2019,q3_8,"2019","8")) %>%
+#  bind_rows(munic_sub(gm_2019,q3_4,"2019","9")) %>%
+   
+ 
+#   bind_rows(munic_sub(gm_2020,q1_1,"2020","1")) %>%
+#   bind_rows(munic_sub(gm_2020,q1_2,"2020","2")) %>%
+#   bind_rows(munic_sub(gm_2020,q1_3,"2020","3")) %>%
+#   bind_rows(munic_sub(gm_2020,q1_5,"2020","4")) %>%
+#   bind_rows(munic_sub(gm_2020,q1_6,"2020","5")) %>%
+#   bind_rows(munic_sub(gm_2020,q1_7,"2020","6")) %>%
+#   bind_rows(munic_sub(gm_2020,q1_9,"2020","7")) %>%
+#   bind_rows(munic_sub(gm_2020,q1_8,"2020","8")) %>%
+#   bind_rows(munic_sub(gm_2020,q1_4,"2020","9")) %>%
+
+ 
+#   bind_rows(munic_sub(gm_2021,q1_1,"2021","1")) %>%
+#   bind_rows(munic_sub(gm_2021,q1_2,"2021","2")) %>%
+#   bind_rows(munic_sub(gm_2021,q1_3,"2021","3")) %>%
+#   bind_rows(munic_sub(gm_2021,q1_5,"2021","4")) %>%
+#   bind_rows(munic_sub(gm_2021,q1_6,"2021","5")) %>%
+#   bind_rows(munic_sub(gm_2021,q1_7,"2021","6")) %>%
+#   bind_rows(munic_sub(gm_2021,q1_9,"2021","7")) %>%
+#   bind_rows(munic_sub(gm_2021,q1_8,"2021","8")) %>%
+#   bind_rows(munic_sub(gm_2021,q1_4,"2021","9")) %>%
+   
+#  bind_rows(munic_sub(gm_2022,q1_1,"2022","1")) %>%
+#  bind_rows(munic_sub(gm_2022,q1_2,"2022","2")) %>%
+#  bind_rows(munic_sub(gm_2022,q1_3,"2022","3")) %>%
+#  bind_rows(munic_sub(gm_2022,q1_5,"2022","4")) %>%
+#  bind_rows(munic_sub(gm_2022,q1_6,"2022","5")) %>%
+#  bind_rows(munic_sub(gm_2022,q1_7,"2022","6")) %>%
+#  bind_rows(munic_sub(gm_2022,q1_9,"2022","7")) %>%
+#  bind_rows(munic_sub(gm_2022,q1_8,"2022","8")) %>%
+#  bind_rows(munic_sub(gm_2022,q1_4,"2022","9")) %>%
+   
+  bind_rows(munic_sub(gm_2023,q3_1,"2023","1")) %>%
+  bind_rows(munic_sub(gm_2023,q3_2,"2023","2")) %>%
+  bind_rows(munic_sub(gm_2023,q3_3,"2023","3")) %>%
+  bind_rows(munic_sub(gm_2023,q3_5,"2023","4")) %>%
+  bind_rows(munic_sub(gm_2023,q3_6,"2023","5")) %>%
+  bind_rows(munic_sub(gm_2023,q3_7,"2023","6")) %>%
+  bind_rows(munic_sub(gm_2023,q3_9,"2023","7")) %>%
+  bind_rows(munic_sub(gm_2023,q3_8,"2023","8")) %>%
+  bind_rows(munic_sub(gm_2023,q3_4,"2023","9")) %>%
+  
+  bind_rows(munic_sub(gm_2024,q3_1,"2024","1")) %>%
+  bind_rows(munic_sub(gm_2024,q3_2,"2024","2")) %>%
+  bind_rows(munic_sub(gm_2024,q3_3,"2024","3")) %>%
+  bind_rows(munic_sub(gm_2024,q3_5,"2024","4")) %>%
+  bind_rows(munic_sub(gm_2024,q3_6,"2024","5")) %>%
+  bind_rows(munic_sub(gm_2024,q3_7,"2024","6")) %>%
+  bind_rows(munic_sub(gm_2024,q3_9,"2024","7")) %>%
+  bind_rows(munic_sub(gm_2024,q3_8,"2024","8")) %>%
+  bind_rows(munic_sub(gm_2024,q3_4,"2024","9")) %>%
+
+
+  ungroup() %>%
+  mutate(Categoria=str_wrap(Categoria,width=49))
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  filter(Grupo == str_wrap("Constituída formalmente", width=w_grupo)) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_stack_percent_flip_2_x_groups(Categoria, Ano, Percentual, Grupo, 1)
+
+grafico
+```
+
+A uniformização da Lei do SUAS dos estados e municípios em consonância com a LOAS foi deliberada na X Conferência Nacional, em dezembro de 2015. No Censo SUAS 2023, 6 estados haviam informado que a Lei Estadual de regulamentação do SUAS havia sido atualizada em 2023. No Censo SUAS 2024, mais 2 estados informaram ter **atualizado a Lei Estadual de regulamentação** em 2023, incluindo o **Piauí**, que até então não tinha Lei Estadual de regulamentação, chegando a 8 estados que informaram ter atualizado a Lei Estadual em 2023. Nenhum estado informou ter atualizado a Lei em 2024.
+
+Como pode ser visto no @fig-estados-atualizacao-lei, um total de 14 estados informaram ter ocorrido atualização da Lei Estadual entre 2011 e 2022, e ainda restavam **4 estados que não possuíam Lei do SUAS**, sendo eles: **Roraima, Tocantins, São Paulo e Santa Catarina**.
+
+```{r fig-estados-atualizacao-lei, fig.cap = "Quantidade de estados segundo último ano de atualização da Lei Estadual de regulamentação do Sistema Único de Assistência Social (SUAS) - Brasil, 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+
+grafico<-ge_2024 %>%
+  select(x = q4) %>%
+  mutate(x = case_when(
+   is.na(x) ~"Não possui lei", 
+   x <= 2015~"De 2011 a 2015",
+   x <= 2019~"De 2016 a 2019",
+   x <= 2022~"De 2020 a 2022",
+   x <= 2023~"Em 2023",
+   x <= 2024~"Em 2024")) %>%
+  mutate(x = factor(x, levels = c("Não possui lei", "De 2011 a 2015", "De 2016 a 2019", "De 2020 a 2022", "Em 2023", "Em 2024"))) %>%
+
+  group_by(x) %>%
+  summarise(n=n()) %>%
+
+  f_grafico_col_numero(x, n)
+
+grafico
+```
+
+Em 2024, **5,2%** dos 5.262 **municípios** que responderam ao Censo SUAS informaram ter ocorrido naquele mesmo ano **aprovação ou atualização da Lei Municipal de regulamentação do SUAS** e **19,7%** informaram ainda **não possuir lei** (@fig-municipios-atualizacao-lei).
+
+```{r fig-municipios-atualizacao-lei, fig.cap = "Percentual de municípios segundo último ano de aprovação e/ou atualização da Lei Municipal de regulamentação do Sistema Único de Assistência Social (SUAS) - Brasil, 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+
+grafico <- gm_2024 %>%
+  select(x=q4) %>%
+  mutate(x = case_when(
+    is.na(x) ~"Não possui lei", 
+    x <= 2005~"Até 2005",
+    x <= 2010~"De 2006 a 2010",
+    x <= 2015~"De 2011 a 2015",
+    x <= 2019~"De 2016 a 2019",
+    x <= 2022~"De 2020 a 2022",
+    x <= 2023~"Em 2023",
+    x <= 2024~"Em 2024")) %>%
+  group_by(x) %>%
+  summarise(n=n()) %>%
+  mutate(Percentual = n/sum(n)) %>%
+  filter(x!="Até 2005") %>%
+  mutate(x = factor(x, levels = c("Não possui lei", "De 2006 a 2010", "De 2011 a 2015", "De 2016 a 2019", "De 2020 a 2022", "Em 2023", "Em 2024"))) %>%
+
+  f_grafico_col_percent(x, Percentual)
+
+grafico
+```
+
+```{=html}
+<!-- sublinhar este texto ... O Plano de Assistência Social é uma obrigatoriedade para existência de confinanciamento federal. O Plano Estadual de Assistência Social (PEAS) deve ser aprovado pelo Conselho Estadual de Assistência Social (CEAS). Os dados do @fig-PEAS sinalizam que a partir de 2020 há um decréscimo desta atualização com devida aprovação do conselho[^gestao-10] [^gestao-11].
+
+[^gestao-10]: Para os anos de 2016, 2017, 2018 e 2019 as perguntas alteraram, impossibilitando a linha histórica
+
+[^gestao-11]: Para os municípios não foi possível fazer essa linha histórica em decorrência de mudanças nas perguntas -->
+```
+
+```{r fig-PEAS, fig.cap = "Percentual de estados quanto a atualização do Plano Estadual de Assistência Social no ano do Censo - Brasil, 2020 a 2022", fig.footer = "Fonte: MDS, Censo SUAS",eval=FALSE}
+
+grafico <-
+# de 2012 a 2015 a pergunta não é sobre atualização, é sobre ter o plano. Precisaria pegar a informação sobre atualização no ano do Censo da pergunta sobre o último ano de atualização.
+#  f_sim(ge_2012,q8,"2012") %>%
+#  bind_rows(f_sim(ge_2013,q9,"2013")) %>%
+#  bind_rows(f_sim(ge_2014,q9,"2014")) %>%
+#  bind_rows(f_sim(ge_2015,q9,"2015")) %>%
+
+  f_sim(ge_2020,q5,"2020") %>%
+  bind_rows(f_sim(ge_2021,q5,"2021")) %>%
+  bind_rows(f_sim(ge_2022,q5,"2022")) %>%
+
+  #retirei essa questão
+  #2023 e 2024 não tem essa pergunta
+  #anos que as questões mudam: 2016, 2017,2018,2019
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+Em 2024, manteve-se em **15**, pelo terceiro ano seguido, o número de **estados que possuíam Plano de Apoio Técnico aos municípios pactuado na Comissão Intergestores Bipartite (CIB)** (@fig-plan_apoio_tec). A realização deste plano pelos estados está prevista no último pacto de aprimoramento Estadual do SUAS ([Resolução CNAS Nº2, de 16 de março de 2017](https://blog.mds.gov.br/redesuas/resolucao-no-2-de-16-de-marco-de-2017/)).
+
+```{r fig-plan_apoio_tec, fig.cap = "Quantidade de estados que possuem Plano de Apoio Técnico pactuado na CIB - Brasil, 2013 a 2024", fig.footer = "Fonte: MDS, Censo SUAS"}
+
+grafico <- f_sim(ge_2013, q85, "2013") %>%
+   bind_rows(f_sim(ge_2014, q26, "2014")) %>%
+   bind_rows(f_sim(ge_2015, q19, "2015")) %>%
+   bind_rows(f_sim(ge_2016, q27, "2016")) %>%
+   bind_rows(f_sim(ge_2017, q36, "2017")) %>%
+   bind_rows(f_sim(ge_2018, q_18,"2018")) %>%
+   bind_rows(f_sim(ge_2019, q18, "2019")) %>%
+   bind_rows(f_sim(ge_2020, q20, "2020")) %>%
+   bind_rows(f_sim(ge_2021, q18, "2021")) %>%
+   bind_rows(f_sim(ge_2022, q20, "2022")) %>%
+   bind_rows(f_sim(ge_2023, q19, "2023")) %>%
+   bind_rows(f_sim(ge_2024, q26, "2024")) %>%
+  
+  
+  #2012 não tem essa pergunta
+
+  f_grafico_col_numero(Categoria, n)
+
+grafico
+```
+
+A NOB SUAS 2012 estabelece que os Planos de Assistência Social devem observar **ações de apoio técnico e financeiro à gestão descentralizada do SUAS** (Capítulo III - NOBSUAS/2012), compreendendo, entre outras ações:
+
+I)  Capacitação;
+II) Elaboração de normas e instrumentos;
+III) Publicação de materiais informativos e de orientações técnicas;
+IV) Assessoramento e acompanhamento; e
+V)  Incentivos financeiros.
+
+Enquanto o Censo SUAS 2023 mostrou um aumento no número de estados que ofertaram cada tipo de ação de apoio técnico aos municípios, em todos os tipos de ações perguntados no Censo, no Censo SUAS 2024 não houve aumento no número de estados que ofertavam cada tipo de ação de apoio técnico aos municípios, em nenhum dos tipos de ações (@fig-estados-formas-apoio). Em 2024 foi registrada ou a manutenção do aumento observado em 2023, ou uma redução no número de estados, e em dois tipos de ação uma redução até em relação ao observado em 2022: **videoconferências e transmissões ao vivo, que havia aumentado de 19 para 22 estados em 2023, caiu para 18 estados em 2024; e monitoramento com periodicidade mínima anual, que havia aumentado de 17 para 22 estados em 2023, caiu para 16 estados em 2024**.
+
+**Tanto em 2023 quanto em 2024 todos os 26 estados relataram ter realizado apoio técnico individualizado a municípios específicos e encontros/eventos de apoio técnico presenciais**. O número de estados que relataram possuir centrais de relacionamento manteve-se em 6, após ter dobrado de 3 para 6 estados de 2022 para 2023, permanecendo a ação das listadas no Censo com menor número de estados realizando.
+
+```{r fig-estados-formas-apoio, fig.cap = "Quantidade de estados segundo formas de apoio técnico aos municípios - Brasil, 2022, 2023 e 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+
+ge_apoio_tecnico = function(df, q, ano, cod_categoria){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+  cod_categoria <- quo_name(cod_categoria)
+
+#metodologia usada até 2017
+#  categoria <- case_when(!! cod_categoria == "1"~"Produção e distribuição de material técnico",
+#                         !! cod_categoria == "2"~"Elaboração, pelo estado, de normativas e instruções operacionais para orientação dos municípios",
+#                         !! cod_categoria == "3"~"Capacitações presenciais",
+#                         !! cod_categoria == "4"~"Capacitações à distância",
+#                         !! cod_categoria == "5"~"Assessoramento técnico de forma presencial no município",
+#                         !! cod_categoria == "6"~"Assessoramento técnico à distância",
+#                         !! cod_categoria == "7"~"Outras formas")
+
+#2022
+  categoria <- case_when(!! cod_categoria == "1"~"Encontros/Eventos de apoio técnico presenciais",
+                         !! cod_categoria == "2"~"Encontros/Eventos de apoio técnico remotos (a distância)",
+                         !! cod_categoria == "3"~"Apoio técnico individualizado a municípios específicos",
+                         !! cod_categoria == "4"~"Monitoramento com periodicidade mínima anual",
+                         !! cod_categoria == "5"~"Seminários",
+                         !! cod_categoria == "6"~"Visitas técnicas",
+                         !! cod_categoria == "7"~"Centrais de relacionamento",
+                         !! cod_categoria == "8"~"Elaboração de orientações técnicas e materiais informativos",
+                         !! cod_categoria == "9"~"Videoconferências e transmissões ao vivo",
+                         !! cod_categoria == "10"~"Sítios eletrônicos e aplicativos")
+                         
+
+  df %>%
+    select(!! q) %>%
+    filter(!is.na(!! q)) %>%
+    group_by(!! q) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    filter(!! q == "Sim") %>%
+    mutate("Categoria" = categoria, "Ano" = !! ano)
+}
+
+#tabela <- ge_apoio_tecnico(ge_2012, q73_1, "2012", "1") %>%
+#  bind_rows(ge_apoio_tecnico(ge_2012, q73_2, "2012", "2")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2012, q73_3, "2012", "3")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2012, q73_4, "2012", "4")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2012, q73_5, "2012", "5")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2012, q73_6, "2012", "6")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2013, q83a, "2013", "1")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2013, q83b, "2013", "2")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2013, q83c, "2013", "3")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2013, q83d, "2013", "4")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2013, q83e, "2013", "5")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2013, q83f, "2013", "6")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2013, q83g, "2013", "7")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2014, q28_1, "2014", "1")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2014, q28_2, "2014", "2")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2014, q28_3, "2014", "3")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2014, q28_4, "2014", "4")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2014, q28_5, "2014", "5")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2014, q28_6, "2014", "6")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2014, q28_7, "2014", "7")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2015, q21_1, "2015", "1")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2015, q21_2, "2015", "2")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2015, q21_3, "2015", "3")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2015, q21_4, "2015", "4")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2015, q21_5, "2015", "5")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2015, q21_6, "2015", "6")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2015, q21_99, "2015", "7")) %>%
+
+#  bind_rows(ge_apoio_tecnico(ge_2016, q28_1, "2016", "1")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2016, q28_2, "2016", "2")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2016, q28_3, "2016", "3")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2016, q28_4, "2016", "4")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2016, q28_5, "2016", "5")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2016, q28_6, "2016", "6")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2016, q28_99, "2016", "7")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2017, q37_1, "2017", "1")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2017, q37_2, "2017", "2")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2017, q37_3, "2017", "3")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2017, q37_4, "2017", "4")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2017, q37_5, "2017", "5")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2017, q37_6, "2017", "6")) %>%
+#  bind_rows(ge_apoio_tecnico(ge_2017, q37_99, "2017", "7")) %>%
+
+
+#para o ano de 2022 as perguntas mudaram significativamente impossibilitando fazer a linha histórica
+
+tabela <- ge_apoio_tecnico(ge_2022, q21_1, "2022", "1") %>%
+  bind_rows(ge_apoio_tecnico(ge_2022, q21_2, "2022", "2")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2022, q21_3, "2022", "3")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2022, q21_4, "2022", "4")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2022, q21_5, "2022", "5")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2022, q21_6, "2022", "6")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2022, q21_7, "2022", "7")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2022, q21_8, "2022", "8")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2022, q21_9, "2022", "9")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2022, q21_10, "2022", "10")) %>%
+
+  
+  bind_rows(ge_apoio_tecnico(ge_2023, q14_1, "2023", "1")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2023, q14_2, "2023", "2")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2023, q14_3, "2023", "3")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2023, q14_4, "2023", "4")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2023, q14_5, "2023", "5")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2023, q14_6, "2023", "6")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2023, q14_7, "2023", "7")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2023, q14_8, "2023", "8")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2023, q14_9, "2023", "9")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2023, q14_10, "2023", "10")) %>%
+  
+  bind_rows(ge_apoio_tecnico(ge_2024, q22_1, "2024", "1")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2024, q22_2, "2024", "2")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2024, q22_3, "2024", "3")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2024, q22_4, "2024", "4")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2024, q22_5, "2024", "5")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2024, q22_6, "2024", "6")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2024, q22_7, "2024", "7")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2024, q22_8, "2024", "8")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2024, q22_9, "2024", "9")) %>%
+  bind_rows(ge_apoio_tecnico(ge_2024, q22_10, "2024", "10")) %>%
+
+
+  
+  
+   ungroup() %>%
+  mutate(Categoria=str_wrap(Categoria,width=33))
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_group_numero_flip(Categoria, n, Ano, 1)
+
+grafico
+```
+
+```{r fig-municipios-formas-apoio, fig.cap = "Percentual de municípios por formas de apoio técnico recebido do estado nos 12 meses anteriores à pesquisa, segundo grandes regiões - Brasil, 2024", fig.footer = "Fonte: MDS, Censo SUAS.", eval=FALSE}
+
+tabela<-gm_2024 %>%
+# Questionários 2016:
+#  select(Região,
+#         "Produção e distribuição de material técnico"=q9_1,
+#         "Elaboração, pelo estado, de normativas e instruções operacionais para orientação dos municípios"=q9_2,
+#         "Capacitações presenciais"=q9_3,
+#         "Capacitações à distância"=q9_4,
+#         "Assessoramento técnico de forma presencial no município"=q9_5,
+#         "Assessoramento técnico à distância"=q9_6,
+#         "Outras formas"=q9_99) %>%
+#  mutate(Região = str_replace(Região, "Região ", "")) %>%
+#-------------------
+# Questionários 2017:
+#  select(Região,
+#         "Produção e distribuição de material técnico"=q18.1,
+#         "Elaboração, pelo estado, de normativas e instruções operacionais para orientação dos municípios"=q18.2,
+#         "Capacitações presenciais"=q18.3,
+#         "Capacitações à distância"=q18.4,
+#         "Assessoramento técnico de forma presencial no município"=q18.5,
+#         "Assessoramento técnico à distância"=q18.6,
+#         "Outras formas"=q18.99) %>%
+#  mutate(Região = str_replace(Região, "Região ", "")) %>%
+#-------------------
+# Questionários 2022:
+  select(IBGE,
+         "Participou de encontros de apoio técnico presenciais"=q5_1,
+         "Recebeu apoio técnico individualizado do estado"=q5_2,
+         "Enviou informações à Secretaria Estadual para monitoramento"=q5_3,
+         "Participou de seminários"=q5_4,
+         "Recebeu visitas técnicas do estado"=q5_5,
+         "Entrou em contato com a central de relacionamento do estado"=q5_6,
+         "Recebeu orientações técnicas e materiais informativos elaborados ou compartilhados pelo estado"=q5_7,
+         "Participou de Videoconferências e transmissões ao vivo"=q5_8,
+         "Não recebeu nenhum apoio técnico"=q5_0) %>%
+  mutate(Região = case_when(substr(IBGE,1,1) == "1"~"Norte",
+                            substr(IBGE,1,1) == "2"~"Nordeste",
+                            substr(IBGE,1,1) == "3"~"Sudeste",
+                            substr(IBGE,1,1) == "4"~"Sul",
+                            substr(IBGE,1,1) == "5"~"Centro-Oeste")) %>%
+#-------------------
+  gather("Categoria","Valor", -Região) %>%
+  mutate(Categoria=str_wrap(Categoria,width=36)) %>%
+  group_by(Região, Categoria, Valor) %>%
+  summarise(n=n()) %>%
+  spread(Região, n, fill = 0) %>%
+  ungroup() %>%
+  mutate("Brasil" = rowSums(.[3:7])) %>%
+  gather("Região","n",-(Categoria:Valor)) %>%
+  group_by(Região, Categoria) %>%
+  mutate(Percentual = n/sum(n)) %>%
+  filter(Valor == "Sim") %>%
+  ungroup()
+
+ordenado<-tabela %>%
+  filter(Região == "Brasil") %>%
+  arrange(Percentual) %>%
+  select(Categoria)
+
+ordenado<-factor(ordenado, levels = ordenado$Categoria)
+
+ordenado2<-tabela %>%
+  select(Região) %>%
+  distinct() %>%
+  arrange(Região)
+
+ordenado2<-factor(ordenado2, levels = ordenado2$Região)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = levels(ordenado))) %>%
+  mutate(Região = factor(Região, levels = rev(levels(ordenado2)))) %>%
+  ggplot(aes(x = Categoria, y = Percentual, group = Região)) +
+  geom_col(aes(fill = Região), position = "dodge") +
+  geom_text(aes(label = percent(Percentual), y=Percentual+.05), position = position_dodge(width = 0.9), size=3) +
+  scale_y_continuous(expand = expansion(mult = c(0, .1))) +
+  coord_flip() +
+  theme(legend.position="bottom",
+        legend.title = element_blank(),
+        axis.title = element_blank(),
+        axis.ticks = element_blank(),
+        axis.text.x = element_blank(),
+        axis.line.y = element_line(),
+        panel.background = element_blank()) +
+  guides(fill=guide_legend(nrow=1, byrow=TRUE, reverse=TRUE))
+
+grafico
+```
+
+```{r fig-municipios-receberam-visitas, fig.cap = "Percentual de municípios que receberam visitas de técnicos da Secretaria Estadual de Assistência Social (SEAS) - Brasil, 2013 a 2019", fig.footer = "Fonte: MDS, Censo SUAS.", eval=FALSE}
+
+gm_visita_tecnicos = function(df, q, ano){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+
+  df %>%
+    select("Nível" = !! q) %>%
+    mutate(Nível = case_when(Nível == "Nenhuma"~"Nenhuma visita",
+                             TRUE ~ Nível)) %>%
+    filter(!is.na(Nível)) %>%
+    mutate(Nível = factor(Nível, levels = c("Nenhuma visita",
+                                            "Uma visita",
+                                            "Duas a três visitas",
+                                            "Quatro a seis visitas",
+                                            "Mais de seis visitas"))) %>%
+    group_by(Nível) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n), Posição = (cumsum(n/sum(n)) - 0.5 * n/sum(n))) %>%
+    mutate(Categoria = !! ano)
+}
+
+grafico <- gm_visita_tecnicos(gm_2013, q19, "2013") %>%
+  bind_rows(gm_visita_tecnicos(gm_2014, q23, "2014")) %>%
+  bind_rows(gm_visita_tecnicos(gm_2015, q24, "2015")) %>%
+  bind_rows(gm_visita_tecnicos(gm_2016, q7, "2016")) %>%
+  bind_rows(gm_visita_tecnicos(gm_2017, q19, "2017")) %>%
+  bind_rows(gm_visita_tecnicos(gm_2019, q10, "2019")) %>%
+  #bind_rows(gm_visita_tecnicos(gm_2022, q7_5, "2022")) %>%
+  #bind_rows(gm_visita_tecnicos(gm_2023, q5_5, "2023")) %>%
+ 
+  #2022, 2023 e 2024 muda a lógica da pergunta
+
+
+  ggplot(aes(x = Categoria, y = Percentual, group = Nível)) +
+#  geom_col(aes(fill = Nível), position = "dodge") +
+#  geom_text(aes(label = percent(Percentual), y=Percentual+.07), position = position_dodge(width = 0.9), angle = 90) +
+  geom_col(aes(fill = Nível), position = position_stack(reverse = TRUE)) +
+  geom_text_repel(aes(y=Posição, label = percent(Percentual)), point.padding = NA) +
+  scale_y_continuous(expand = expansion(mult = c(0, .1))) +
+  theme(legend.position="bottom",
+        legend.title = element_blank(),
+        axis.title = element_blank(),
+        axis.ticks = element_blank(),
+        axis.text.y = element_blank(),
+        axis.line.x = element_line(),
+        panel.background = element_blank()) +
+  guides(fill=guide_legend(nrow=1,byrow=TRUE))
+
+grafico
+```
+
+Desde 2020 observa-se um aumento a cada ano no **percentual de municípios que informaram ter recebido visitas de apoio técnico do estado**, com aumento expressivo em 2024, **de 41,8% em 2023 para 58,9% dos municípios em 2024** (@fig-munic_vit_estadual).
+
+```{r fig-munic_vit_estadual, fig.cap = "Percentual de municípios que informam receber visitas de apoio técnico do estado - Brasil, 2020 a 2024", fig.footer = "Fonte: MDS, Censo SUAS"}
+
+grafico <- f_sim(gm_2020, q7_5, "2020") %>%
+  bind_rows(f_sim(gm_2021, q7_5, "2021")) %>%
+  bind_rows(f_sim(gm_2022, q7_5, "2022")) %>%
+  bind_rows(f_sim(gm_2023, q5_5, "2023")) %>%
+  bind_rows(f_sim(gm_2024, q5_3, "2024")) %>%
+ 
+  #a partir de 2020 a pergunta foi alterada, impossibilitando a linha histórica
+  
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+O Núcleo de Educação Permanente é foro constituído pela participação e cooperação institucionalizada de gestores, trabalhadores, usuários, conselheiros de Assistência Social e instituições de ensino, pesquisa e extensão. O objetivo é deliberar sobre a implementação continuada da Política de Educação Permanente do SUAS.
+
+Observa-se em 2024 uma **redução de 24 para 21 no número de estados que possuíam Núcleo de Educação Permanente implantado de maneira formal**, menor número desde 2021, após aumento observado de 2020 a 2023, conforme mostrado no @fig-NUEP. Além do Estado de Rondônia, que era um dos dois que não possuíam em 2023 o Núcleo de Educação Permanente implantado de maneira formal, os estados da Paraíba, de Sergipe, do Mato Grosso do Sul e do Rio de Janeiro deixaram de ter em 2024, sendo que o Rio de Janeiro informou ter um Núcleo implantado de maneira informal. Já o Estado do Rio Grande do Sul, que era o outro que não possuía em 2023 o Núcleo de Educação Permanente implantado de maneira formal, informou possuir em 2024.
+
+```{r fig-NUEP, fig.cap = "Quantidade de estados que possuem Núcleo de Educação Permanente implantado de maneira formal, 2020 a 2024", fig.footer = "Fonte: MDS, Censo SUAS"}
+
+nuep  = function(df, q, ano){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+
+  df %>%
+    select("Nível" = !! q) %>%
+    mutate(Nível = case_when(Nível == "Sim, de maneira formal"~"Núcleo de Educação Permanente implantado",
+                             Nível == "Sim, de maneira informal"~"Núcleo de Educação Permanente não implantado",
+                             Nível == "Não"~"Núcleo de Educação Permanente não implantado",
+                             TRUE ~ Nível)) %>%
+#    filter(!is.na(Nível)) %>%
+    filter(Nível == "Núcleo de Educação Permanente implantado") %>%
+#    mutate(Nível = factor(Nível, levels = c("Núcleo de Educação Permanente implantado",
+#                                            "Núcleo de Educação Permanente não implantado"))) %>%
+    group_by(Nível) %>%
+    summarise(n=n()) %>%
+    mutate(Categoria = !! ano)
+}
+
+grafico <- nuep(ge_2020, q47, "2020") %>%
+    bind_rows(nuep(ge_2021, q47, "2021")) %>%
+    bind_rows(nuep(ge_2022, q47, "2022")) %>%
+    bind_rows(nuep(ge_2023, q29, "2023")) %>%
+    bind_rows(nuep(ge_2024, q39, "2024")) %>%
+  
+  #2023 não tem a categoria Sim, de maneira informal
+  #pergunta sugiu a partir de 2020
+
+  f_grafico_col_numero(Categoria, n)
+
+grafico
+```
+
+Em relação ao **Plano de Educação Permanente**, houve pequeno aumento no Censo SUAS 2024 no percentual de municípios que possuíam este plano, de 18,6% para **19,0% dos municípios**, mantendo-se o mesmo patamar após aumento mais significativo ocorrido em 2023, sendo este o maior percentual da série histórica iniciada em 2015 (@fig-PNEP_Munic).
+
+```{r fig-PNEP_Munic, fig.cap = "Percentual de municípios que possuem Plano de Capacitação e Educação Permanente, - Brasil; 2015 a 2024", fig.footer = "Fonte: MDS, Censo SUAS"}
+
+grafico <- f_sim(gm_2015, q40, "2015") %>%
+    bind_rows(f_sim(gm_2016, q20, "2016")) %>%
+    bind_rows(f_sim(gm_2017, q31, "2017")) %>%
+    bind_rows(f_sim(gm_2018, q_51, "2018")) %>%
+    bind_rows(f_sim(gm_2019, q52, "2019")) %>%
+    #bind_rows(f_sim(gm_2020, q73, "2020")) %>%
+    bind_rows(f_sim(gm_2021, q73, "2021")) %>%
+    bind_rows(f_sim(gm_2023, q62, "2023")) %>%
+    bind_rows(f_sim(gm_2024, q69, "2024")) %>%
+  
+   #pergunta não foi feita em 2022
+  #2020 a base de dados não computou essa resposta - problemas de mineração (Dionada relatou).
+  #para os estados não há essa pergunta
+
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+```{r fig-municipios-possuem-plano, fig.cap = "Percentual de municípios que possuem Plano de Capacitação e Educação Permanente, segundo grandes regiões - Brasil; 2015, 2017, 2023 e 2024", fig.footer = "Fonte: MDS, Censo SUAS",eval=FALSE}
+
+grafico <- f_selecao_regiao_grupo(gm_2015, q40, "Sim", Região, "2015") %>%
+   bind_rows(f_selecao_regiao_grupo(gm_2016, q20, "Sim", Região, "2016")) %>%
+   bind_rows(f_selecao_regiao_grupo(gm_2017, q31, "Sim", Região, "2017")) %>%
+   bind_rows(f_selecao_regiao_grupo(gm_2018, q_51, "Sim", Região, "2018")) %>%
+   bind_rows(f_selecao_regiao_grupo(gm_2019, q52, "Sim", Região, "2019")) %>%
+  # bind_rows(f_selecao_regiao_ano(gm_2020, q73, "Sim", Região, "2020")) %>%
+   bind_rows(f_selecao_regiao_grupo(gm_2021, q73, "Sim", Regiao, "2021")) %>%
+   bind_rows(f_selecao_regiao_grupo(gm_2023, q62, "Sim", IBGE, "2023")) %>%
+    bind_rows(f_selecao_regiao_grupo(gm_2024, q69, "Sim", IBGE, "2024")) %>%
+ 
+   #não há esta pergunta para os estados2022_foi retirada
+
+  ggplot(aes(x = Região, y = Percentual, group = Grupo)) +
+  geom_col(aes(fill = Grupo), position="dodge") +
+  geom_text(aes(label = percent(Percentual), y=Percentual+.01), position = position_dodge(width = 0.9), angle = 90) +
+  scale_y_continuous(expand = expansion(mult = c(0, .1))) +
+  theme(legend.position="bottom",
+        legend.title = element_blank(),
+        axis.title = element_blank(),
+        axis.ticks = element_blank(),
+        axis.text.y = element_blank(),
+        axis.line.x = element_line(),
+        panel.background = element_blank()) +
+  guides(fill=guide_legend(nrow=1,byrow=TRUE))
+
+grafico
+```
+
+```{r fig-municipios-participacoes-CIB, fig.cap = "Percentual de municípios por número de participações em reuniões da CIB (Comissão Intergestores Bipartite) no ano de 2016, segundo grandes regiões - Brasil, 2017", fig.footer = "Fonte: MDS, Censo SUAS.", eval=FALSE}
+
+grafico <- gm_2017 %>%
+# Questionários 2016:
+#  select(Região, "grupo" = q10) %>%
+#-------------------
+# Questionários 2017:
+  select(Região, "grupo" = q16) %>%
+#-------------------
+  mutate(Região = str_replace(Região, "Região ", "")) %>%
+  mutate(grupo = factor(grupo, levels = c("Não sabe",
+                                          "Nenhuma",
+                                          "1 vez no ano",
+                                          "De 2 a 3 vezes no ano",
+                                          "De 4 a 6 vezes no ano",
+                                          "De 7 a 10 vezes no ano",
+                                          "Mais de 10 vezes no ano"))) %>%
+  filter(!is.na(grupo)) %>%
+  group_by(Região, grupo) %>%
+  summarise(n=n()) %>%
+  spread(Região, n, fill = 0) %>%
+  mutate("Brasil" = rowSums(.[2:6])) %>%
+  gather("Região","n",-grupo) %>%
+  group_by(Região) %>%
+  mutate("Percentual" = n/sum(n), Posição = (cumsum(n/sum(n)) - 0.5 * n/sum(n))) %>%
+
+  ggplot(aes(x = Região, y = Percentual, group = grupo)) +
+#  geom_col(aes(fill = Nível), position="dodge") +
+#  geom_text(aes(label = percent(Percentual), y=Percentual+.06), position = position_dodge(width = 0.9), angle = 90) +
+  geom_col(aes(fill = grupo), position = position_stack(reverse = TRUE)) +
+  geom_text_repel(aes(y=Posição, label = percent(Percentual)), point.padding = NA) +
+  scale_y_continuous(expand = expansion(mult = c(0, .1))) +
+  theme(legend.position="bottom",
+        legend.title = element_blank(),
+        axis.title = element_blank(),
+        axis.ticks = element_blank(),
+        axis.text.y = element_blank(),
+        axis.line.x = element_line(),
+        panel.background = element_blank()) +
+  guides(fill=guide_legend(nrow=2,byrow=TRUE))
+
+grafico
+```
+
+## Financiamento e Gestão Financeira
+
+O modelo de gestão do SUAS prevê cofinanciamento compartilhado entre os três entes federados ([art. 30-A da Lei Orgânica da Assistência Social](https://www.planalto.gov.br/ccivil_03/leis/l8742.htm#art30a)). No Censo SUAS 2024, **pela primeira vez** desde o incício da série histórica em 2012, **todos os estados informaram ter cofinanciado os municípios**, como mostra o @fig-estados-cofinanciamento-municipios.
+
+O cofinanciamento deve ser realizado por meio de transferência automática regular entre os fundos de Assistência Social (fundo-a-fundo). Em 2024, além de todos os estados terem cofinanciado os municípios, **todos realizaram cofinanciamento por meio de transferência fundo-a-fundo**.
+
+```{r fig-estados-cofinanciamento-municipios, fig.cap = "Percentual de estados segundo realização de cofinanciamento aos municípios - Brasil; 2012 a 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+
+ge_cofinanciamento = function(df, q, ano){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+
+  df %>%
+    select("Nível" = !! q) %>%
+    mutate(Nível = case_when(Nível == "Sim, fundo-a-fundo"~"Realiza apenas fundo-a-fundo",
+                             Nível == "Sim, apenas fundo-a-fundo"~"Realiza apenas fundo-a-fundo",
+                             Nível == "Sim, por convênio"~"Realiza apenas por convênio",
+                             Nível == "Sim, apenas por convênio"~"Realiza apenas por convênio",
+                             Nível == "Sim, ambos"~"Realiza ambos",
+                             Nível == "Sim, por ambos"~"Realiza ambos",
+                             Nível == "Não"~"Não realiza",
+                             is.na(Nível)~"Não informou",
+                             TRUE ~ Nível)) %>%
+    mutate(Nível = factor(Nível, levels = c("Não realiza",
+                                            "Realiza apenas fundo-a-fundo",
+                                            "Realiza apenas por convênio",
+                                            "Realiza ambos",
+                                            "Não informou"))) %>%
+    group_by(Nível) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    mutate("Categoria" = !! ano)
+}
+
+#grafico <- ge_cofinanciamento(ge_2010, q24, "2010") %>%
+#  bind_rows(ge_cofinanciamento(ge_2011, q64, "2011")) %>%
+grafico <- ge_cofinanciamento(ge_2012, q64_0, "2012") %>%
+  bind_rows(ge_cofinanciamento(ge_2013, q73, "2013")) %>%
+  bind_rows(ge_cofinanciamento(ge_2014, q40, "2014")) %>%
+  bind_rows(ge_cofinanciamento(ge_2015, q32, "2015")) %>%
+  bind_rows(ge_cofinanciamento(ge_2016, q30, "2016")) %>%
+  bind_rows(ge_cofinanciamento(ge_2017, q39, "2017")) %>%
+  bind_rows(ge_cofinanciamento(feas_2018, q_6, "2018")) %>%
+  bind_rows(ge_cofinanciamento(feas_2019, q9, "2019")) %>%
+  bind_rows(ge_cofinanciamento(feas_2020, q9, "2020")) %>%
+  bind_rows(ge_cofinanciamento(feas_2021, q9, "2021")) %>%
+  bind_rows(ge_cofinanciamento(feas_2022, q9, "2022")) %>%
+  bind_rows(ge_cofinanciamento(feas_2023, q6, "2023")) %>%
+   bind_rows(ge_cofinanciamento(feas_2024, q6, "2024")) %>%
+  
+  f_grafico_col_stack_percent(Categoria, Percentual, Nível, 1)
+
+grafico
+```
+
+Olhando para os blocos de financiamento nos quais ocorreram destinação dos recursos transferidos pelos estados aos municípios (@fig-estados-blocos-recursos), destaca-se no Censo SUAS 2024 o **aumento no número de estados que destinaram recursos ao bloco de incentivo financeiro para gestão do SUAS, de apenas 3 estados em 2023 para 9 estados em 2024**, mas este ainda permanece o bloco com menor número de estados que destinam recursos a ele.
+
+```{r fig-estados-blocos-recursos, fig.cap = "Número de estados segundo a destinação dos recursos transferidos aos municípios por blocos de financiamento - Brasil; 2012, 2017, 2022, 2023 e 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+
+ge_destinacao_recursos = function(df, q, ano, cod_categoria){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+  cod_categoria <- quo_name(cod_categoria)
+
+  df %>%
+    select("Categoria" = !! q) %>%
+    mutate(Categoria = case_when(Categoria == "Sim"~!! cod_categoria,
+                                 TRUE ~ "")) %>%
+    mutate(Categoria = case_when(Categoria == "1"~"Serviço de Proteção Social Básica",
+                                 Categoria == "2"~"Serviço de Proteção Social Especial de Média Complexidade",
+                                 Categoria == "3"~"Serviço de Proteção Social Especial de Alta Complexidade",
+                                 Categoria == "4"~"Benefícios Eventuais",
+                                 Categoria == "5"~"Incentivo financeiro para Gestão do SUAS",
+                                 TRUE ~ "")) %>%
+    filter(Categoria != "") %>%
+    mutate(Categoria=str_wrap(Categoria,width=30)) %>%
+    group_by(Categoria) %>%
+    summarise(n=n()) %>%
+    mutate(Ano = !! ano)
+}
+
+tabela <- ge_destinacao_recursos(ge_2012, q65_1, "2012", "1") %>%
+  bind_rows(ge_destinacao_recursos(ge_2012, q65_2, "2012", "2")) %>%
+  bind_rows(ge_destinacao_recursos(ge_2012, q65_3, "2012", "3")) %>%
+  bind_rows(ge_destinacao_recursos(ge_2012, q65_4, "2012", "4")) %>%
+#  bind_rows(ge_destinacao_recursos(ge_2013, q75a, "2013", "1")) %>%
+#  bind_rows(ge_destinacao_recursos(ge_2013, q75b, "2013", "2")) %>%
+#  bind_rows(ge_destinacao_recursos(ge_2013, q75c, "2013", "3")) %>%
+#  bind_rows(ge_destinacao_recursos(ge_2013, q75d, "2013", "4")) %>%
+#  bind_rows(ge_destinacao_recursos(ge_2013, q75e, "2013", "5")) %>%
+#  bind_rows(ge_destinacao_recursos(ge_2014, q45_1, "2014", "1")) %>%
+#  bind_rows(ge_destinacao_recursos(ge_2014, q45_2, "2014", "2")) %>%
+#  bind_rows(ge_destinacao_recursos(ge_2014, q45_3, "2014", "3")) %>%
+#  bind_rows(ge_destinacao_recursos(ge_2014, q45_4, "2014", "4")) %>%
+#  bind_rows(ge_destinacao_recursos(ge_2014, q45_5, "2014", "5")) %>%
+#  bind_rows(ge_destinacao_recursos(ge_2015, q37_1, "2015", "1")) %>%
+#  bind_rows(ge_destinacao_recursos(ge_2015, q37_2, "2015", "2")) %>%
+#  bind_rows(ge_destinacao_recursos(ge_2015, q37_3, "2015", "3")) %>%
+#  bind_rows(ge_destinacao_recursos(ge_2015, q37_4, "2015", "4")) %>%
+#  bind_rows(ge_destinacao_recursos(ge_2015, q37_5, "2015", "5")) %>%
+#  bind_rows(ge_destinacao_recursos(ge_2016, q34_1, "2016", "1")) %>%
+#  bind_rows(ge_destinacao_recursos(ge_2016, q34_2, "2016", "2")) %>%
+#  bind_rows(ge_destinacao_recursos(ge_2016, q34_3, "2016", "3")) %>%
+#  bind_rows(ge_destinacao_recursos(ge_2016, q34_4, "2016", "4")) %>%
+#  bind_rows(ge_destinacao_recursos(ge_2016, q34_5, "2016", "5")) %>%
+  bind_rows(ge_destinacao_recursos(ge_2017, q43_1, "2017", "1")) %>%
+  bind_rows(ge_destinacao_recursos(ge_2017, q43_2, "2017", "2")) %>%
+  bind_rows(ge_destinacao_recursos(ge_2017, q43_3, "2017", "3")) %>%
+  bind_rows(ge_destinacao_recursos(ge_2017, q43_4, "2017", "4")) %>%
+  bind_rows(ge_destinacao_recursos(ge_2017, q43_5, "2017", "5")) %>%
+  
+  bind_rows(ge_destinacao_recursos(feas_2022, q13_1, "2022", "1")) %>%
+  bind_rows(ge_destinacao_recursos(feas_2022, q13_2, "2022", "2")) %>%
+  bind_rows(ge_destinacao_recursos(feas_2022, q13_3, "2022", "3")) %>%
+  bind_rows(ge_destinacao_recursos(feas_2022, q13_4, "2022", "4")) %>%
+  bind_rows(ge_destinacao_recursos(feas_2022, q13_5, "2022", "5")) %>%
+  
+  bind_rows(ge_destinacao_recursos(feas_2023, q10_1, "2023", "1")) %>%
+  bind_rows(ge_destinacao_recursos(feas_2023, q10_2, "2023", "2")) %>%
+  bind_rows(ge_destinacao_recursos(feas_2023, q10_3, "2023", "3")) %>%
+  bind_rows(ge_destinacao_recursos(feas_2023, q10_4, "2023", "4")) %>%
+  bind_rows(ge_destinacao_recursos(feas_2023, q10_5, "2023", "5")) %>%
+
+
+  bind_rows(ge_destinacao_recursos(feas_2024, q10_1, "2024", "1")) %>%
+  bind_rows(ge_destinacao_recursos(feas_2024, q10_2, "2024", "2")) %>%
+  bind_rows(ge_destinacao_recursos(feas_2024, q10_3, "2024", "3")) %>%
+  bind_rows(ge_destinacao_recursos(feas_2024, q10_4, "2024", "4")) %>%
+  bind_rows(ge_destinacao_recursos(feas_2024, q10_5, "2024", "5")) 
+    
+    
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(n) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_group_numero_flip(Categoria, n, Ano, 1)
+
+grafico
+```
+
+```{r eval=FALSE, fig.cap = "Distribuição de municípios por recebimento de recursos estaduais para o cofinanciamento da Assistência Social - Brasil, 2013 a 2017", fig.footer = "Fonte: MDS, Censo SUAS."}
+
+gm_cofinanciamento = function(df, q, ano){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+
+  df %>%
+    select("Nível" = !! q) %>%
+    mutate(Nível = case_when(Nível == "Sim, fundo-a-fundo"~"Recebe apenas fundo-a-fundo",
+                             Nível == "Sim, apenas fundo-a-fundo"~"Recebe apenas fundo-a-fundo",
+                             Nível == "Sim, por convênio"~"Recebe apenas por convênio",
+                             Nível == "Sim, apenas por convênio"~"Recebe apenas por convênio",
+                             Nível == "Sim, via convênio"~"Recebe apenas por convênio",
+                             Nível == "Sim, ambos"~"Recebe ambos",
+                             Nível == "Sim, por convênio e fundo-a-fundo"~"Recebe ambos",
+                             Nível == "Não"~"Não recebe",
+                             TRUE ~ Nível)) %>%
+    filter(!is.na(Nível)) %>%
+    mutate(Nível = factor(Nível, levels = c("Não recebe",
+                                            "Recebe apenas fundo-a-fundo",
+                                            "Recebe apenas por convênio",
+                                            "Recebe ambos"))) %>%
+    group_by(Nível) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n), Posição = (cumsum(n/sum(n)) - 0.5 * n/sum(n))) %>%
+    mutate(Categoria = !! ano)
+}
+
+grafico <- gm_cofinanciamento(gm_2013, q29, "2013") %>%
+  bind_rows(gm_cofinanciamento(gm_2014, q39, "2014")) %>%
+#  bind_rows(gm_cofinanciamento(gm_2015, q32, "2015")) %>%
+#  bind_rows(gm_cofinanciamento(gm_2016, q13, "2016")) %>%
+#  bind_rows(gm_cofinanciamento(gm_2017, q21, "2017")) %>%
+  ggplot(aes(x = Categoria, y = Percentual, group = Nível)) +
+#  geom_col(aes(fill = Nível), position = "dodge") +
+#  geom_text(aes(label = percent(Percentual), y=Percentual+.07), position = position_dodge(width = 0.9), angle = 90) +
+  geom_col(aes(fill = Nível), position = position_stack(reverse = TRUE)) +
+  geom_text_repel(aes(y=Posição, label = percent(Percentual)), point.padding = NA) +
+  scale_y_continuous(expand = expansion(mult = c(0, .1))) +
+  theme(legend.position="bottom",
+        legend.title = element_blank(),
+        axis.title = element_blank(),
+        axis.ticks = element_blank(),
+        axis.text.y = element_blank(),
+        axis.line.x = element_line(),
+        panel.background = element_blank()) +
+  guides(fill=guide_legend(nrow=1,byrow=TRUE))
+
+grafico
+```
+
+```{r fig-municipios-recebimento-recursos, fig.cap = "Distribuição de municípios por recebimento de recursos estaduais para o cofinanciamento da Assistência Social e destinação dos recursos recebidos - Brasil, 2017", fig.footer = "Fonte: MDS, Censo SUAS.", eval=FALSE}
+
+gm_cofinanciamento = function(df, q, destinacao){
+  q <- enquo(q)
+  destinacao <- quo_name(destinacao)
+
+  df %>%
+    select("Nível" = !! q) %>%
+    mutate(Nível = case_when(Nível == "Sim, fundo-a-fundo"~"Recebe apenas fundo-a-fundo",
+                             Nível == "Sim, apenas fundo-a-fundo"~"Recebe apenas fundo-a-fundo",
+                             Nível == "Sim, por convênio"~"Recebe apenas por convênio",
+                             Nível == "Sim, apenas por convênio"~"Recebe apenas por convênio",
+                             Nível == "Sim, via convênio"~"Recebe apenas por convênio",
+                             Nível == "Sim, ambos"~"Recebe ambos",
+                             Nível == "Sim, por convênio e fundo-a-fundo"~"Recebe ambos",
+                             Nível == "Não"~"Não recebe",
+                             TRUE ~ Nível)) %>%
+    filter(!is.na(Nível)) %>%
+    mutate(Nível = factor(Nível, levels = c("Não recebe",
+                                            "Recebe apenas fundo-a-fundo",
+                                            "Recebe apenas por convênio",
+                                            "Recebe ambos"))) %>%
+    group_by(Nível) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n), Posição = (cumsum(n/sum(n)) - 0.5 * n/sum(n))) %>%
+    mutate(Categoria = !! destinacao) %>%
+    mutate(Categoria=str_wrap(Categoria,width=24))
+}
+
+tabela <- gm_cofinanciamento(gm_2017, q21.1, "Proteção Social Básica") %>%
+  bind_rows(gm_cofinanciamento(gm_2017, q21.2, "Proteção Social Especial de Média Complexidade")) %>%
+  bind_rows(gm_cofinanciamento(gm_2017, q21.3, "Proteção Social Especial de Alta Complexidade")) %>%
+  bind_rows(gm_cofinanciamento(gm_2017, q21.4, "Benefícios Eventuais")) %>%
+  bind_rows(gm_cofinanciamento(gm_2017, q21.5, "Incentivo à Gestão"))
+
+ordenado<-tabela %>%
+  filter(Nível == "Não recebe") %>%
+  arrange(desc(Percentual)) %>%
+  select(Categoria)
+
+ordenado<-factor(ordenado, levels = ordenado$Categoria)
+
+grafico<-tabela %>%
+  ungroup() %>%
+  mutate(Categoria = factor(Categoria, levels = levels(ordenado))) %>%
+  ggplot(aes(x = Categoria, y = Percentual, group = Nível)) +
+#  geom_col(aes(fill = Nível), position = "dodge") +
+#  geom_text(aes(label = percent(Percentual), y=Percentual+.04), position = position_dodge(width = 0.9)) +
+  geom_col(aes(fill = Nível), position = position_stack(reverse = TRUE)) +
+  geom_text_repel(aes(y=Posição, label = percent(Percentual)), point.padding = NA) +
+  scale_y_continuous(expand = expansion(mult = c(0, .1))) +
+  coord_flip() +
+  theme(legend.position="bottom",
+        legend.title = element_blank(),
+        axis.title = element_blank(),
+        axis.ticks = element_blank(),
+        axis.text.x = element_blank(),
+        axis.line.y = element_line(),
+        panel.background = element_blank()) +
+  guides(fill=guide_legend(nrow=2,byrow=TRUE))
+
+grafico
+```
+
+A pessoa que exerce a função de ordenador de despesa responde pela autorização de pagamento dos recursos do Fundo de Assistência Social. Recomenda-se que ela tenha amplo conhecimento sobre a política. O @fig-estado_ord_despesa mostra que, historicamente, **entre 73,1% e 88,5% dos estados têm a/o secretária/o estadual de assistência social como a pessoa responsável pela ordenação de despesa, que é a pessoa ideal para essa função**. Em 2024 esse percentual foi de 80,8%, uma queda em relação a 2023.
+
+Assim como em 2023, em 2024 não foi registrado em nenhum estado que esta função tenha sido exercida por secretária/o ou técnica/o de outra área. Nos 19,2% dos estados em que a função não foi exercida pela/o secretária/o estadual de assistência social, ela foi exercida por outra/o funcionária/o da secretaria de assistência social. Apenas em 2012 foi registrado 1 estado em que a pessoa ordenadora de despesa foi o/a governador/a do estado.
+
+```{r fig-estado_ord_despesa, fig.cap = "Percentual de estados quanto a ordenação de despesa do Fundo Estadual - Brasil, 2012 a 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+
+ord_despesa = function(df, q, ano){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+
+  df %>%
+    select("Nível" = !! q) %>%
+    mutate(Nível = case_when(
+      Nível == "Secretário(a) Estadual de Assistência Social" |
+      Nível == "O Secretário(a) Estadual da Assistência Social" |
+      Nível == "O Secretário (a) Estadual da Assistência Social" |
+      Nível == "O(a) Secretário(a) Estadual de Assistência Social" ~ "A/o Secretária/o Estadual de Assistência Social",
+      Nível == "Outro Funcionário da Secretaria de Assistência Social" |
+      Nível == "Outro(a) Funcionário(a) da Secretaria de Assistência Social" ~ "Outra/o Funcionária/o da Secretaria de Assistência Social",
+      Nível == "Secretário(a) ou técnic(a) de outra área" |
+      Nível == "Secretário(a) ou técnic(a) de outra área\"" |
+      Nível == "Secretário ou técnico de outra área" |
+      Nível == "Secretário(a) ou técnico(a) de outra área" ~ "Secretária/o ou técnica/o de outra área",
+      Nível == "O Governador" ~ "O/A Governador/a",
+      TRUE ~ Nível)) %>%
+    filter(!is.na(Nível)) %>%
+    mutate(Nível = factor(Nível, levels = c("A/o Secretária/o Estadual de Assistência Social",
+                                            "Secretária/o ou técnica/o de outra área",
+                                            "Outra/o Funcionária/o da Secretaria de Assistência Social",
+                                            "O/A Governador/a"))) %>%
+
+    group_by(Nível) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    mutate("Categoria" = !! ano)
+}
+
+grafico <- ord_despesa(ge_2012, q44, "2012") %>%
+  bind_rows(ord_despesa(ge_2013, q54, "2013")) %>%
+  bind_rows(ord_despesa(ge_2014, q36, "2014")) %>%
+  bind_rows(ord_despesa(ge_2015, q28, "2015")) %>%
+  bind_rows(ord_despesa(ge_2016, q15, "2016")) %>%
+  bind_rows(ord_despesa(ge_2017, q18, "2017")) %>%
+  bind_rows(ord_despesa(feas_2018, q_2, "2018")) %>%
+  bind_rows(ord_despesa(feas_2019, q2, "2019")) %>%
+  bind_rows(ord_despesa(feas_2020, q2, "2020")) %>%
+  bind_rows(ord_despesa(feas_2021, q2, "2021")) %>%
+  bind_rows(ord_despesa(feas_2022, q2, "2022")) %>%
+  bind_rows(ord_despesa(feas_2023, q2, "2023")) %>% 
+  bind_rows(ord_despesa(feas_2024, q2, "2024")) %>% 
+ 
+ 
+  #2023 não tem as categorias Secretária/o ou técnica/o de outra área;"O/A Governador/a"
+  
+  f_grafico_col_stack_percent(Categoria, Percentual, Nível, 2)
+
+grafico
+```
+
+No que se refere aos municípios, **aumentou de 81,5% em 2023 para 82,1% em 2024 o percentual dos municípios que têm a/o secretária/o municipal de assistência social como a pessoa ordenadora de despesa do Fundo Municipal de Assistência Social**. Esse percentual vem aumentando desde o começo desta série histórica em 2012, quando era de apenas 52,9%. Ao mesmo tempo observa-se mais uma **redução no percentual de municípios que têm a/o prefeita/o como a pessoa ordenadora de despesa da política de assistência social, caindo de 15,2% dos municípios em 2023 para 14,7% em 2024**, percentual que era 39,6% no início desta série histórica em 2012 (@fig-munic_ord_despesa).
+
+É considerado positivo esse movimento constante ao longo do tempo de aumento no percentual de municípios que têm como pessoa ordenadora de despesa do Fundo Municipal de Assistência Social a/o secretária/o municipal de assistência social, e redução no percentual dos municípios que têm a/o prefeita/o exercendo esta função, pois o gestor municipal, por estar mais próximo do cotidiano do planejamento desta política pública, provavelmente está em melhores condições para tomar as decisões sobre o orçamento.
+
+```{r fig-munic_ord_despesa, fig.cap = "Percentual de municípios quanto a ordenação de despesa do Fundo Municipal de Assistência Social - Brasil, 2012 a 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+
+ord_despesa = function(df, q, ano){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+
+  df %>%
+    select("Nível" = !! q) %>%
+    mutate(Nível = case_when(Nível == "Secretário Municipal de Assistência Social." |
+                            Nível == "O Secretário Municipal de Assistência Social" |
+                            Nível == "O Secretário(a) Municipal de Assistência Social" |
+                            Nível == "O(a) Secretário(a) Municipal de Assistência Social." ~ "A/O Secretária/o Municipal de Assistência Social",
+                            Nível == "Outro(a) Funcionário(a) da Secretaria de Assistência Social." |
+                            Nível == "Outro funcionário da Secretaria de Assistência Social" ~ "Outra/o Funcionária/o da Secretaria de Assistência Social",
+                            Nível == "Secretário ou técnico de outra área" |
+                            Nível == "Secretário(a) ou técnico(a) de outra área" ~ "Secretária/o ou técnica/o de outra área",
+                            Nível == "O Prefeito" |
+                            Nível == "O(a) Prefeito(a)" ~ "A/O Prefeita/o",
+                           TRUE ~ Nível)) %>%
+    filter(!is.na(Nível)) %>%
+    mutate(Nível = factor(Nível, levels = c("A/O Secretária/o Municipal de Assistência Social",
+                                            "A/O Prefeita/o",
+                                            "Secretária/o ou técnica/o de outra área",
+                                            "Outra/o Funcionária/o da Secretaria de Assistência Social"))) %>%
+
+    group_by(Nível) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    mutate("Categoria" = !! ano)
+}
+
+grafico <- ord_despesa(gm_2012, q28, "2012") %>%
+  bind_rows(ord_despesa(gm_2013, q27, "2013")) %>%
+  bind_rows(ord_despesa(gm_2014, q33, "2014")) %>%
+  bind_rows(ord_despesa(gm_2015, q30, "2015")) %>%
+  bind_rows(ord_despesa(gm_2016, q11, "2016")) %>%
+  bind_rows(ord_despesa(gm_2017, q20, "2017")) %>%
+  bind_rows(ord_despesa(fmas_2018, q_2, "2018")) %>%
+  #bind_rows(ord_despesa(fmas_2019, q2, "2019")) %>%
+  bind_rows(ord_despesa(fmas_2020, q2, "2020")) %>%
+  bind_rows(ord_despesa(fmas_2021, q2, "2021")) %>%
+  bind_rows(ord_despesa(fmas_2022, q2, "2022")) %>%
+  bind_rows(ord_despesa(fmas_2023, q2, "2023")) %>%
+  bind_rows(ord_despesa(fmas_2024, q2, "2024")) %>%
+  
+  #2019 - FMAS base númerica - Solicitei substituição a Dionara
+
+  f_grafico_col_stack_percent(Categoria, Percentual, Nível, 2)
+
+grafico
+```
+
+```{r fig-municipios-transferencia-recursos, fig.cap = "Distribuição de municípios segundo realização de transferência de recursos por meio de convênios ou termos de parcerias para ONGs, Organizações da Sociedade Civil ou Entidades de Assistência Social, por grandes regiões - Brasil, 2017", fig.footer = "Fonte: MDS, Censo SUAS", eval=FALSE}
+
+# Questionários 2016:
+#grafico <- gm_2016 %>%
+#  select(Região, "resposta" = q15) %>%
+#  mutate(Região = str_replace(Região, "Região ", "")) %>%
+#-------------------
+# Questionários 2017:
+#grafico <- gm_2017 %>%
+#  select(Região, "resposta" = q23) %>%
+#  mutate(Região = str_replace(Região, "Região ", "")) %>%
+#-------------------
+# Questionários 2022:
+#grafico <- fmas_2022 %>%
+#  select(Regiao, "resposta" = q4) %>%
+#  mutate(Região = str_replace(Regiao, "Região ", "")) %>%
+#-------------------
+# Questionários 2023:
+ grafico <- fmas_2024 %>%
+  select(Região, "resposta" = q4) %>%
+  mutate(Região = str_replace(Região, "Região ", "")) %>%
+#-------------------
+
+  mutate(Nível = case_when(resposta == "Não"~"Não realiza",
+                           resposta == "Sim, com recursos do Fundo Municipal de Assistência Social (FMAS)"~"Realiza com recursos do Fundo Municipal de Assistência Social (FMAS)",
+                           resposta == "Sim, com recursos de outras fontes"~"Realiza com recursos de outras fontes",
+                           resposta == "Sim, com recursos do FMAS e de outras fontes"~"Realiza com recursos do FMAS e de outras fontes",
+                           TRUE ~ resposta)) %>%
+  filter(!is.na(Nível)) %>%
+  mutate(Nível=str_wrap(Nível,width=38)) %>%
+  mutate(Nível = factor(Nível, levels = str_wrap(c("Não realiza",
+                                          "Realiza com recursos do Fundo Municipal de Assistência Social (FMAS)",
+                                          "Realiza com recursos de outras fontes",
+                                          "Realiza com recursos do FMAS e de outras fontes"),width=38))) %>%
+  group_by(Região, Nível) %>%
+  summarise(n=n()) %>%
+  spread(Região, n, fill = 0) %>%
+  mutate("Brasil" = rowSums(.[2:6])) %>%
+  gather("Região","n",-Nível) %>%
+  group_by(Região) %>%
+  mutate("Percentual" = n/sum(n), Posição = (cumsum(n/sum(n)) - 0.5 * n/sum(n))) %>%
+
+  ggplot(aes(x = Região, y = Percentual, group = Nível)) +
+#  geom_col(aes(fill = Nível), position="dodge") +
+#  geom_text(aes(label = percent(Percentual), y=Percentual+.06), position = position_dodge(width = 0.9), angle = 90) +
+  geom_col(aes(fill = Nível), position = position_stack(reverse = TRUE)) +
+  geom_text_repel(aes(y=Posição, label = percent(Percentual)), point.padding = NA) +
+  scale_y_continuous(expand = expansion(mult = c(0, .1))) +
+  theme(legend.position="bottom",
+        legend.title = element_blank(),
+        legend.key.size = unit(2, 'lines'),
+        axis.title = element_blank(),
+        axis.ticks = element_blank(),
+        axis.text.y = element_blank(),
+        axis.line.x = element_line(),
+        panel.background = element_blank()) +
+  guides(fill=guide_legend(nrow=2,byrow=TRUE))
+
+grafico
+```
+
+## Programas de execução própria executadas pelos estados
+
+Em relação aos **programas próprios de transferência de renda executados pelos estados, registrou-se em 2024 o maior número de toda série histórica**, desde 2012, de estados que informaram possuir programas próprios, chegando a **20 estados** (@fig-be_uf_renda).
+
+```{r fig-be_uf_propria, fig.cap = "Percentual de estados que possuem programas de execução própria", fig.footer = "Fonte: MDS, Censo SUAS", eval=FALSE}
+
+grafico <-
+   bind_rows(f_sim(ge_2020, q10, "2020")) %>%
+   bind_rows(f_sim(ge_2021, q10, "2021")) %>%
+   bind_rows(f_sim(ge_2022, q10, "2022")) %>%
+  
+  #2023 e 2024 não tem essa pergunta
+
+  #até 2019 a pergunta era execução própria, transferencia de renda e, a partir de 2020 a pergunta muda para programas de execução própria
+# ATUALIZAÇÃO: na verdade a partir de 2020 tem as duas perguntas: programa próprio de transferência de renda e programas de execução própria. Mantidos nesse gráfico apenas os anos com a pergunta sobre programas de execução própria e criado outro gráfico apenas com as perguntas sobre programa próprio de transferência de renda.
+
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+```{r fig-be_uf_renda, fig.cap = "Quantidade de estados que possuem programa próprio de transferência de renda - Brasil, 2012 a 2024", fig.footer = "Fonte: MDS, Censo SUAS"}
+
+grafico <- f_sim(ge_2012, q33, "2012") %>%
+   bind_rows(f_sim(ge_2013, q43, "2013")) %>%
+   bind_rows(f_sim(ge_2014, q74, "2014")) %>%
+   bind_rows(f_sim(ge_2015, q61, "2015")) %>%
+   bind_rows(f_sim(ge_2016, q24, "2016")) %>%
+   bind_rows(f_sim(ge_2017, q27, "2017")) %>%
+   bind_rows(f_sim(ge_2018, q_11,"2018")) %>%
+   bind_rows(f_sim(ge_2019, q11, "2019")) %>%
+   bind_rows(f_sim(ge_2020, q9, "2020")) %>%
+   bind_rows(f_sim(ge_2021, q9, "2021")) %>%
+   bind_rows(f_sim(ge_2022, q9, "2022")) %>%
+   bind_rows(f_sim(ge_2023, q7, "2023")) %>%
+  bind_rows(f_sim(ge_2024, q7, "2024")) %>%
+ 
+   f_grafico_col_numero(Categoria, n)
+
+grafico
+```
+
+<!-- Destes estados (17) que informam possuir programa próprio de transferência de renda, 82,3% utilizam o Cadastro Único para seleção das pessoas beneficiárias. -->
+
+```{r fig-uf_usa_cad, fig.cap = "Percentual de estados que possuem programas de execução própria utilizando o Cadastro Único para seleção dos beneficiários", fig.footer = "Fonte: MDS, Censo SUAS", eval=FALSE}
+
+grafico <- f_sim(ge_2020, q11_1, "2020") %>%
+   bind_rows(f_sim(ge_2021, q11_1, "2021")) %>%
+   bind_rows(f_sim(ge_2022, q11_1, "2022")) %>%
+
+  #2023 e 2024 não tem essa pergunta
+  
+   f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+## Gestão do Cadastro Único
+
+O Cadastro Único para Programas Sociais do Governo Federal (Cadastro Único), instituído pelo [art. 6º-F da Lei Orgânica da Assistência Social](https://www.planalto.gov.br/ccivil_03/leis/l8742.htm#art6f) e regulamentado atualmente pelo [Decreto nº 11.016, de 29 de março de 2022](https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/decreto/d11016.htm), tem a finalidade de coletar, sistematizar e disseminar informações que permitam a identificação e caracterização das condições socioeconômicas das famílias em situação de vulnerabilidade social, sobretudo para as famílias de baixa renda.
+
+O objetivo é conhecer, incluir e aprimorar as políticas sociais através do acesso a serviços, programas, benefícios, identificação das famílias e territórios vulnerabilizados, bem como a realização de ações intersetoriais.
+
+A gestão do Cadastro Único é compartilhada entre União, estados, municípios e Distrito Federal. Cabe aos estados o apoio técnico, capacitação, monitoramento e avaliação. É nos municípios que estão os locais de cadastramento e toda gestão territorial da identificação das famílias neste cadastro público.
+
+As unidades do Cadastro Único podem ser encontradas em locais exclusivos, ou na rede de atendimento socioassistencial de CRAS, CREAS e Centro POP. Em 2020 foi introduzido no Censo SUAS um formulário sobre os postos exclusivos do Cadastro Único.
+
+Apesar da maioria dos locais de cadastramento serem os CRAS, com quase o dobro de unidades em relação ao número de postos exclusivos para o Cadastro Único, **o número destes postos exclusivos vem crescendo a cada ano, enquanto o número de CRAS que realizam cadastramento ou atualização do Cadastro Único foi menor em 2024 do que nos dois anos anteriores** (@fig-unidades-cadunico).
+
+<!-- | Unidades | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | -->
+<!-- |:--------|:-------:|:-------:|:-------:|:-------:|:-------:|:-------:|:-------:| -->
+<!-- | CRAS | 5.669 | 5.508 | 5.923 | 5.729 | 5.937 | 6.090 | 6.140 | -->
+<!-- | CREAS | 281 | 174 | 199 | 199 | 208 | 230 | 191 | -->
+<!-- | Centro POP | 112 | 83 | 84 | 108 | 106 | 115 | 131 | -->
+<!-- | Postos de Cadastro Único | \- | \- | \- | 2.530 | 2.695 | 2.892 | 3.037 | -->
+<!-- | **Total** | **6.062** | **5.765** | **6.206** | **8.566** | **8.946** | **9.327** | **9.499** | -->
+
+<!-- : Quantidade de Unidades de Cadastro Único {#tbl-qtd_unidades} -->
+
+```{r fig-unidades-cadunico, fig.cap = "Quantidade de Postos de Cadastro Único e de outras unidades que realizam cadastramento ou atualização do Cadastro Único - Brasil, 2018 a 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+#| fig-height: 6
+
+# Gráfico criado para substituir a tabela acima
+# Verificar alguma forma melhor de apresentação, que não coloque o total e as parcelas no mesmo eixo e mesma escala. Por exemplo, fazer um gráfico separado para o total, ou fazer um gráfico com as parcelas empilhadas, mostrando na mesma barra os números de cada parcela e o número total.
+
+qtd_unidades_cadunico = function(df, q, ano, cod_categoria){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+  cod_categoria <- quo_name(cod_categoria)
+
+  categoria <- case_when(!! cod_categoria == "1"~"CRAS",
+                         !! cod_categoria == "2"~"CREAS",
+                         !! cod_categoria == "3"~"Centro POP")
+
+  df %>%
+    select(!! q) %>%
+    filter(!! q == "Sim, com equipe exclusiva para esta finalidade" |
+           !! q == "Sim, com a equipe responsável pelo PAIF" |
+           !! q == "Sim, com a equipe responsável pelo PAEFI" |
+           !! q == "Sim, com a equipe responsável pelo Serviço Especializado para Pessoas em Situação de Rua" |
+           !! q == "Sim, com outra equipe" |
+# Em 2020 o arquivo de dados está com códigos numéricos em vez do texto das respostas, e os códigos 1, 2 e 3 correspondem às respostas "Sim"
+           !! q == "1" | 
+           !! q == "2" |
+           !! q == "3") %>%
+    f_quantitativo_em_2_grupos(categoria, ano)
+}
+
+postos <- "Postos de Cadastro Único"
+
+# Em 2017 a pergunta era diferente, por isso não foi incluído no gráfico.
+# Verificar se, para uniformidade da série histórica, não é melhor fazer a série apenas a partir de 2020, quando passou a ter os formulários para os postos de cadastro único, .
+
+tabela <- 
+  qtd_unidades_cadunico(cras_2018, q_40, "2018", "1") %>%
+  bind_rows(qtd_unidades_cadunico(creas_2018, q44, "2018", "2")) %>%
+  bind_rows(qtd_unidades_cadunico(cpop_2018, q27, "2018", "3")) %>%
+
+  bind_rows(qtd_unidades_cadunico(cras_2019, q39, "2019", "1")) %>%
+  bind_rows(qtd_unidades_cadunico(creas_2019, q42, "2019", "2")) %>%
+  bind_rows(qtd_unidades_cadunico(cpop_2019, q26, "2019", "3")) %>%
+
+  bind_rows(qtd_unidades_cadunico(cras_2020, q39, "2020", "1")) %>%
+  bind_rows(qtd_unidades_cadunico(creas_2020, q47, "2020", "2")) %>%
+  bind_rows(qtd_unidades_cadunico(cpop_2020, q35, "2020", "3")) %>%
+  bind_rows(f_quantitativo_em_2_grupos(posto_cadunico_2020, postos, "2020")) %>%
+
+  bind_rows(qtd_unidades_cadunico(cras_2021, q39, "2021", "1")) %>%
+  bind_rows(qtd_unidades_cadunico(creas_2021, q47, "2021", "2")) %>%
+  bind_rows(qtd_unidades_cadunico(cpop_2021, q35, "2021", "3")) %>%
+  bind_rows(f_quantitativo_em_2_grupos(posto_cadunico_2021, postos, "2021")) %>%
+
+  bind_rows(qtd_unidades_cadunico(cras_2022, q39, "2022", "1")) %>%
+  bind_rows(qtd_unidades_cadunico(creas_2022, q47, "2022", "2")) %>%
+  bind_rows(qtd_unidades_cadunico(cpop_2022, q35, "2022", "3")) %>%
+  bind_rows(f_quantitativo_em_2_grupos(posto_cadunico_2022, postos, "2022")) %>%
+
+  bind_rows(qtd_unidades_cadunico(cras_2023, q35, "2023", "1")) %>%
+  bind_rows(qtd_unidades_cadunico(creas_2023, q39, "2023", "2")) %>%
+  bind_rows(qtd_unidades_cadunico(cpop_2023, q28, "2023", "3")) %>%
+  bind_rows(f_quantitativo_em_2_grupos(posto_cadunico_2023, postos, "2023")) %>%
+
+  bind_rows(qtd_unidades_cadunico(cras_2024, q49, "2024", "1")) %>%
+  bind_rows(qtd_unidades_cadunico(creas_2024, q40, "2024", "2")) %>%
+  bind_rows(qtd_unidades_cadunico(cpop_2024, q28, "2024", "3")) %>%
+  bind_rows(f_quantitativo_em_2_grupos(posto_cadunico_2024, postos, "2024")) %>%
+
+  pivot_wider(names_from = Grupo1, values_from = n, values_fill = 0) %>%
+  mutate("Total" = rowSums(.[2:5])) %>%
+  pivot_longer(-Grupo2, names_to = "Grupo1", values_to = "n") %>%
+  filter(n != 0)
+
+ordenado<-tabela %>%
+  filter(Grupo2 == ano_atual) %>%
+  arrange(n) %>%
+  pull(Grupo1)
+
+grafico<-tabela %>%
+  mutate(Grupo1 = factor(Grupo1, levels = rev(ordenado))) %>%
+  f_grafico_col_numero_flip_2_x(Grupo1, n, Grupo2)
+
+grafico
+```
+
+O @fig-local-posto-cadastramento mostra os **locais de funcionamento dos Postos de Cadastro Único**. Vemos que **a maioria funciona na Sede da Secretaria da Assistência Social ou congênere, mas este percentual vem caindo gradualmente a cada ano, chegando a 56,6% em 2024. Já o percentual de postos que funcionam em locais exclusivos para atendimento do Cadastro Único vem crescendo desde 2022, chegando a 27,5% em 2024**.
+
+```{r fig-local-posto-cadastramento, fig.cap = "Percentual de Postos de Cadastro Único segundo local do Posto - Brasil, 2020 a 2024", fig.footer = "Fonte: MDS, Censo SUAS"}
+#| fig-height: 7
+
+posto_local  = function(df, q, ano){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+
+  w_nivel <- 57
+  df %>%
+    select("Nível" = !! q) %>%
+    mutate(Nível = case_when(
+      Nível == "Sede da Secretaria da Assistência Social ou congênere;"~"Sede da Secretaria da Assistência Social ou congênere",
+      Nível == "Outra unidade administrativa (Sede da Prefeitura, Sede de Outra Secretaria, Administração Regional, Sub-Prefeituras," |
+      Nível == "Outra unidade administrativa (Sede da Prefeitura, Sede de Outra Secretaria, Administração Regional, Sub-Prefeituras, Un"~"Outra unidade administrativa (Sede da Prefeitura, Sede de Outra Secretaria, Administração Regional, Subprefeituras, Unidades de outras políticas públicas, etc.)",
+      Nível == "Posto exclusivo para atendimento do Cadastro Único;"~"Posto exclusivo para atendimento do Cadastro Único",
+      Nível == "Serviço Integrado para o Cidadão (Na Hora, Vapt Vupt, Poupa Tempo, etc);" |
+      Nível == "Serviço Integrado para o Cidadão (Na Hora, Vapt Vupt, Descomplica SP, etc);"~"Serviço Integrado para o Cidadão (Na Hora, Vapt Vupt, Poupa Tempo, Descomplica SP, etc.)",
+      Nível == "Entidade privada, Associação Comunitária ou ONG;"~"Entidade privada, Associação Comunitária ou ONG",
+      Nível == "Conselho Municipal de Assistência Social, Conselho Tutelar ou outro conselho municipal;"~"Conselho Municipal de Assistência Social, Conselho Tutelar ou outro conselho municipal",
+      Nível == "Outro." |
+      Nível == "Outro"~"Outros",
+      TRUE ~ Nível)) %>%
+#    filter(!is.na(Nível)) %>%
+    mutate(Nível=str_wrap(Nível, width=w_nivel)) %>%
+    mutate(Nível = factor(Nível, levels = str_wrap(c(
+      "Sede da Secretaria da Assistência Social ou congênere",
+      "Outra unidade administrativa (Sede da Prefeitura, Sede de Outra Secretaria, Administração Regional, Subprefeituras, Unidades de outras políticas públicas, etc.)",
+      "Posto exclusivo para atendimento do Cadastro Único",
+      "Serviço Integrado para o Cidadão (Na Hora, Vapt Vupt, Poupa Tempo, Descomplica SP, etc.)",
+      "Escola",
+      "Entidade privada, Associação Comunitária ou ONG",
+      "Conselho Municipal de Assistência Social, Conselho Tutelar ou outro conselho municipal",
+      "Outros"),
+      width=w_nivel))) %>%
+
+    group_by(Nível) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    mutate(Categoria = !! ano)
+}
+
+tabela <-
+  posto_local(posto_cadunico_2020, q1_0, "2020") %>%
+  bind_rows(posto_local(posto_cadunico_2021, q1, "2021")) %>% 
+  bind_rows(posto_local(posto_cadunico_2022, q1, "2022")) %>% 
+  bind_rows(posto_local(posto_cadunico_2023, q1, "2023")) %>% 
+  bind_rows(posto_local(posto_cadunico_2024, q1, "2024"))
+
+ordenado<-tabela %>%
+  filter(Categoria == ano_atual) %>%
+  arrange(n) %>%
+  pull(Nível)
+
+grafico<-tabela %>%
+  mutate(Nível = factor(Nível, levels = ordenado)) %>%
+  f_grafico_col_percent_flip(Nível, Percentual, Categoria, 1)
+
+grafico
+```
+
+```{=html}
+<!--No que se refere a gestão territorial, cabe as coordenações do Cadastro Único dos municípios o atendimento, a supervisão, o monitoramento e a avaliação dos processos de cadastramento, seja em postos específicos ou integradas as unidades da rede socioassistencial.
+
+O @fig-gestao_cad sinaliza que, no âmbito da gestão municipal, as ações de levantamento de famílias para atualização e inclusão cadastral são a mais realizada. A menor proporção se refere a ações de elaboração de análises utilizando dados do Cadastro Único (@fig-gestao_cad)[^gestao-19].
+
+[^gestao-19]: estas informações são do formulário de Gestão Municipal, assim se referem a informações gerais que a gestão informa realizar, destaca-se também que estas informações estão disponíveis a partir do ano de 2020 entretanto, só foi possível gerar a partir de 2021 em decorrência de problemas na leitura da base -->
+```
+
+```{r fig-gestao_cad, fig.cap = "Ações desenvolvidas no âmbito da Gestão do Cadastro Único - Brasil, 2021 e 2022", fig.footer = "Fonte: MDS, Censo SUAS.", eval=FALSE}
+
+gestao_cad= function(df, q, ano, cod_categoria){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+  cod_categoria <- quo_name(cod_categoria)
+
+#2020
+  categoria <- case_when(!! cod_categoria == "1"~"Levantamento do número de famílias que precisam ter seus cadastros incluídos ou atualizados",
+                         !! cod_categoria == "2"~"Monitoramento das ações de gestão do Cadastro Único",
+                         !! cod_categoria == "3"~"Elaboração de análises, sínteses e documentos utilizando os dados do Cadastro Único",
+                         !! cod_categoria == "4"~"Recebimento e tratamento de denúncias de prestação de informação inverídica ao Cadastro Único")
+
+
+
+  df %>%
+    select(!! q) %>%
+    filter(!is.na(!! q)) %>%
+    group_by(!! q) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    filter(!! q == "Sim") %>%
+    mutate("Categoria" = categoria, "Ano" = !! ano)
+}
+
+ tabela <- gestao_cad(gm_2021,q52_1,"2021","1") %>%
+
+  # bind_rows(gestao_cad(gm_2020,q52_1,"2020","1")) %>%
+  # bind_rows(gestao_cad(gm_2020,q52_2,"2020","2")) %>%
+  # bind_rows(gestao_cad(gm_2020,q52_3,"2020","3")) %>%
+  # bind_rows(gestao_cad(gm_2020,q52_4,"2020","4")) %>%
+
+   #base GM2020 númerica - comunicado DGSUAS e aguardar reposição sistema da base nominal
+   #não foi possivel calcular para 2020 em decorrência de problemas na base de dados - foi calculada nominalmente até q47_9
+
+
+   #bind_rows(gestao_cad(gm_2021,q52_1,"2021","1")) %>%
+   bind_rows(gestao_cad(gm_2021,q52_2,"2021","2")) %>%
+   bind_rows(gestao_cad(gm_2021,q52_3,"2021","3")) %>%
+   bind_rows(gestao_cad(gm_2021,q52_4,"2021","4")) %>%
+
+
+  bind_rows(gestao_cad(gm_2022,q52_1,"2022","1")) %>%
+  bind_rows(gestao_cad(gm_2022,q52_2,"2022","2")) %>%
+  bind_rows(gestao_cad(gm_2022,q52_3,"2022","3")) %>%
+  bind_rows(gestao_cad(gm_2022,q52_4,"2022","4")) %>%
+
+
+#2023 e 2024 não tem essa pergunta
+
+  ungroup() %>%
+  mutate(Categoria=str_wrap(Categoria,width=51))
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_percent_flip(Categoria, Percentual, Ano, 1)
+
+grafico
+```
+
+No que se refere à **promoção pelos municípios de ações de capacitação sobre o Cadastro Único**, observamos no @fig-capac_cad uma inversão em 2024 na tendência observada de 2020 a 2023. O **percentual de municípios que não promoveram estas ações de capacitação**, que havia caído de 46,6% em 2020 para 29,3% em 2023, **subiu para 33,6% em 2024**. No sentido inverso, todos os meios de promoção de ações de capacitação que vinham crescendo a cada ano caíram em 2024 em relação a 2023. 
+
+A promoçao de ações de capacitação por instituições de ensino, que havia crescido até 2022, teve mais uma pequena queda em 2024, ficando em 5,0% e continuando a ser o meio dentre os listados no questionário do Censo menos utilizado pelos municípios para promoção de ações de capacitação sobre o Cadastro Único.
+
+```{r fig-capac_cad, fig.cap = "Percentual de municípios que promoveram ações de capacitação sobre o Cadastro Único segundo meios utilizados - Brasil, 2020 a 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+#| fig-height: 6
+
+capac_cad= function(df, q, ano, cod_categoria){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+  cod_categoria <- quo_name(cod_categoria)
+
+#2020
+  categoria <- case_when(!! cod_categoria == "1"~"Ofertada pelo próprio gestor do Cadastro Único",
+                         !! cod_categoria == "2"~"Promovida por servidores da equipe do Cadastro Único e/ou Assistência Social",
+                         !! cod_categoria == "3"~"Promovida por consultores externos",
+                         !! cod_categoria == "4"~"Promovida por instituições de ensino",
+                         !! cod_categoria == "99"~"Promoveu por outros meios",
+                         !! cod_categoria == "0"~"Não promoveu")
+
+  df %>%
+    select(!! q) %>%
+    group_by(!! q) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    filter(!! q == "Sim" | !! q == 1) %>%
+    mutate("Categoria" = categoria, "Ano" = !! ano) %>%
+    select(!(!! q))
+}
+
+ tabela <-
+  capac_cad(gm_2020,q54_1,"2020","1") %>%
+  bind_rows(capac_cad(gm_2020,q54_2,"2020","2")) %>%
+  bind_rows(capac_cad(gm_2020,q54_3,"2020","3")) %>%
+  bind_rows(capac_cad(gm_2020,q54_4,"2020","4")) %>%
+  bind_rows(capac_cad(gm_2020,q54_99,"2020","99")) %>%
+  bind_rows(capac_cad(gm_2020,q54_0,"2020","0")) %>%
+     
+  bind_rows(capac_cad(gm_2021,q54_1,"2021","1")) %>%
+  bind_rows(capac_cad(gm_2021,q54_2,"2021","2")) %>%
+  bind_rows(capac_cad(gm_2021,q54_3,"2021","3")) %>%
+  bind_rows(capac_cad(gm_2021,q54_4,"2021","4")) %>%
+  bind_rows(capac_cad(gm_2021,q54_99,"2021","99")) %>%
+  bind_rows(capac_cad(gm_2021,q54_0,"2021","0")) %>%
+    
+  bind_rows(capac_cad(gm_2022,q54_1,"2022","1")) %>%
+  bind_rows(capac_cad(gm_2022,q54_2,"2022","2")) %>%
+  bind_rows(capac_cad(gm_2022,q54_3,"2022","3")) %>%
+  bind_rows(capac_cad(gm_2022,q54_4,"2022","4")) %>%
+  bind_rows(capac_cad(gm_2022,q54_99,"2022","99")) %>%
+  bind_rows(capac_cad(gm_2022,q54_0,"2022","0")) %>%
+
+  bind_rows(capac_cad(gm_2023,q58_1,"2023","1")) %>%
+  bind_rows(capac_cad(gm_2023,q58_2,"2023","2")) %>%
+  bind_rows(capac_cad(gm_2023,q58_3,"2023","3")) %>%
+  bind_rows(capac_cad(gm_2023,q58_4,"2023","4")) %>%
+  bind_rows(capac_cad(gm_2023,q58_99,"2023","99")) %>%
+  bind_rows(capac_cad(gm_2023,q58_0,"2023","0")) %>%
+   
+  bind_rows(capac_cad(gm_2024,q65_1,"2024","1")) %>%
+  bind_rows(capac_cad(gm_2024,q65_2,"2024","2")) %>%
+  bind_rows(capac_cad(gm_2024,q65_3,"2024","3")) %>%
+  bind_rows(capac_cad(gm_2024,q65_4,"2024","4")) %>%
+  bind_rows(capac_cad(gm_2024,q65_99,"2024","99")) %>%
+  bind_rows(capac_cad(gm_2024,q65_0,"2024","0")) %>%
+ 
+  ungroup() %>%
+  mutate(Categoria=str_wrap(Categoria,width=38))
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_percent_flip(Categoria, Percentual, Ano, 1)
+
+grafico
+```
+
+**O percentual de municípios que realizavam e acompanhavam a inserção e atualização das pessoas beneficiárias do BPC no Cadastro Único teve mais uma queda em 2024, pelo terceiro ano seguido, ficando em 82,2% dos municípios**, como mostrado no @fig-BPC_cadunico.
+
+```{r fig-BPC_cadunico, fig.cap = "Percentual de municípios cuja Assistência Social realiza e acompanha a inserção e atualização das/os beneficiárias/os do BPC no Cadastro Único - Brasil, 2020 a 2024", fig.footer = "Fonte: MDS, Censo SUAS"}
+grafico <-
+  f_sim(gm_2020, q55_6, "2020") %>%
+  bind_rows(f_sim(gm_2021, q55_6, "2021")) %>%
+  bind_rows(f_sim(gm_2022, q55_6, "2022")) %>%
+  bind_rows(f_sim(gm_2023, q59_6, "2023")) %>%
+  bind_rows(f_sim(gm_2024, q66_6, "2024")) %>%
+  
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+```{=html}
+<!-- O @fig-acoes_cad sinaliza que as ações de esclarecimento de dúvidas sobre serviços, programas entre outros são realizadas pela grande maioria das unidades do Cadastro Único (96,82%). Já as ações de agendamento para atendimento são realizadas por 64,35% das unidades, com redução ao longo dos anos[^gestao-20].
+
+[^gestao-20]: estas informações são dos postos que executam exclusivamente atividades do Cadastro Único -->
+```
+
+```{r fig-acoes_cad, fig.cap = "Ações desenvolvidas pelos postos do Cadastro Único - Brasil, 2020, 2021 e 2022", fig.footer = "Fonte: MDS, Censo SUAS.",eval=FALSE}
+
+acoes_cad= function(df, q, ano, cod_categoria){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+  cod_categoria <- quo_name(cod_categoria)
+
+#2020
+  categoria <- case_when(!! cod_categoria == "1"~"Realização de parcerias com outros órgãos",
+                         !! cod_categoria == "2"~"Ações de Busca Ativa",
+                         !! cod_categoria == "3"~"Reuniões de acolhida",
+                         !! cod_categoria == "4"~"Agendamento prévio",
+                         !! cod_categoria == "5"~"Esclarecimento de dúvidas sobre Serviços, Programas entre outros")
+
+
+  df %>%
+    select(!! q) %>%
+    filter(!is.na(!! q)) %>%
+    group_by(!! q) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    filter(!! q == "Sim") %>%
+    mutate("Categoria" = categoria, "Ano" = !! ano)
+}
+
+ tabela <- acoes_cad (posto_cadunico_2020,q13_2,"2020","1") %>%
+  bind_rows(acoes_cad(posto_cadunico_2020,q13_3,"2020","2")) %>%
+  bind_rows(acoes_cad(posto_cadunico_2020,q13_4,"2020","3")) %>%
+  bind_rows(acoes_cad(posto_cadunico_2020,q13_5,"2020","4")) %>%
+  bind_rows(acoes_cad(posto_cadunico_2020,q13_10,"2020","5")) %>%
+  bind_rows(acoes_cad(posto_cadunico_2021,q13_2,"2021","1")) %>%
+  bind_rows(acoes_cad(posto_cadunico_2021,q13_3,"2021","2")) %>%
+  bind_rows(acoes_cad(posto_cadunico_2021,q13_4,"2021","3")) %>%
+  bind_rows(acoes_cad(posto_cadunico_2021,q13_5,"2021","4")) %>%
+  bind_rows(acoes_cad(posto_cadunico_2021,q13_10,"2021","5")) %>%
+  bind_rows(acoes_cad(posto_cadunico_2022,q13_2,"2022","1")) %>%
+  bind_rows(acoes_cad(posto_cadunico_2022,q13_3,"2022","2")) %>%
+  bind_rows(acoes_cad(posto_cadunico_2022,q13_4,"2022","3")) %>%
+  bind_rows(acoes_cad(posto_cadunico_2022,q13_5,"2022","4")) %>%
+  bind_rows(acoes_cad(posto_cadunico_2022,q13_10,"2022","5")) %>%
+
+
+#pergunta mudou em 2023 e 2024
+
+  ungroup() %>%
+  mutate(Categoria=str_wrap(Categoria,width=51))
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_percent_flip(Categoria, Percentual, Ano, 1)
+
+grafico
+```
+
+Faz parte de procedimentos de qualificação do Cadastro Único ações de Averiguação e de Revisão Cadastral. A Averiguação é um processo de verificação das informações registradas no Cadastro Único por meio da comparação dos dados declarados pelas famílias com outros dados e registros administrativos do Governo Federal. Já a Revisão Cadastral é um procedimento de atualização das famílias com registros desatualizados. Um cadastro é considerado desatualizado se estiver há mais de 24 meses sem atualização.
+
+O @fig-ave_cad mostra o percental de Postos de Cadastro Único que fazem ações específicas para atender demandas de Averiguação e Revisão Cadastral. **A busca ativa das famílias de Averiguação e Revisão Cadastral é a ação mais realizada e chegou em 2024 ao percentual máximo da série histórica desde 2020, com 85,8% dos Postos de Cadastro Único** relatando a realização desta ação. A segunda ação mais realizada é a colocação das famílias de Averiguação e Revisão Cadastral no público prioritário de atendimento na unidade, que também chegou em 2024 ao maior percentual observado na série histórica desde 2020, com 70,3% dos Postos de Cadastro Único relatando a realização desta ação.
+
+```{r fig-ave_cad, fig.cap = "Percentual de Postos de Cadastro Único que fazem ações específicas para atender demandas de Averiguação e Revisão Cadastral - Brasil, 2020 a 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+
+ave_cad= function(df, q, ano, cod_categoria){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+  cod_categoria <- quo_name(cod_categoria)
+
+#2020
+  categoria <- case_when(
+    !! cod_categoria == "1"~"As famílias de Averiguação e Revisão Cadastral são alvo de busca ativa",
+    !! cod_categoria == "2"~"As famílias de Averiguação e Revisão Cadastral fazem parte do público prioritário de atendimento na unidade",
+    !! cod_categoria == "3"~"Há mutirões em dias específicos para atender o público de Averiguação e Revisão Cadastral",
+    !! cod_categoria == "4"~"Faz outras ações específicas para atender demandas de Averiguação e Revisão Cadastral",
+    !! cod_categoria == "5"~"Não há ações específicas para atender o público de Averiguação e Revisão Cadastral")
+
+  df %>%
+    select(!! q) %>%
+    filter(!is.na(!! q)) %>%
+    group_by(!! q) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    filter(!! q == "Sim") %>%
+    mutate("Categoria" = categoria, "Ano" = !! ano)
+}
+
+ tabela <- ave_cad (posto_cadunico_2020,q18_1,"2020","1") %>%
+  bind_rows(ave_cad(posto_cadunico_2020,q18_2,"2020","2")) %>%
+  bind_rows(ave_cad(posto_cadunico_2020,q18_3,"2020","3")) %>%
+  bind_rows(ave_cad(posto_cadunico_2020,q18_99,"2020","4")) %>%
+  bind_rows(ave_cad(posto_cadunico_2020,q18_0,"2020","5")) %>%
+
+  bind_rows(ave_cad(posto_cadunico_2021,q18_1,"2021","1")) %>%
+  bind_rows(ave_cad(posto_cadunico_2021,q18_2,"2021","2")) %>%
+  bind_rows(ave_cad(posto_cadunico_2021,q18_3,"2021","3")) %>%
+  bind_rows(ave_cad(posto_cadunico_2021,q18_99,"2021","4")) %>%
+  bind_rows(ave_cad(posto_cadunico_2021,q18_0,"2021","5")) %>%
+
+  bind_rows(ave_cad(posto_cadunico_2022,q18_1,"2022","1")) %>%
+  bind_rows(ave_cad(posto_cadunico_2022,q18_2,"2022","2")) %>%
+  bind_rows(ave_cad(posto_cadunico_2022,q18_3,"2022","3")) %>%
+  bind_rows(ave_cad(posto_cadunico_2022,q18_99,"2022","4")) %>%
+  bind_rows(ave_cad(posto_cadunico_2022,q18_0,"2022","5")) %>%
+
+  bind_rows(ave_cad(posto_cadunico_2023,q13_1,"2023","1")) %>%
+  bind_rows(ave_cad(posto_cadunico_2023,q13_2,"2023","2")) %>%
+  bind_rows(ave_cad(posto_cadunico_2023,q13_3,"2023","3")) %>%
+  bind_rows(ave_cad(posto_cadunico_2023,q13_99,"2023","4")) %>%
+  bind_rows(ave_cad(posto_cadunico_2023,q13_0,"2023","5")) %>%
+   
+  bind_rows(ave_cad(posto_cadunico_2024,q13_1,"2024","1")) %>%
+  bind_rows(ave_cad(posto_cadunico_2024,q13_2,"2024","2")) %>%
+  bind_rows(ave_cad(posto_cadunico_2024,q13_3,"2024","3")) %>%
+  bind_rows(ave_cad(posto_cadunico_2024,q13_99,"2024","4")) %>%
+  bind_rows(ave_cad(posto_cadunico_2024,q13_0,"2024","5")) %>%
+ 
+   
+
+  ungroup() %>%
+  mutate(Categoria=str_wrap(Categoria,width=37))
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_percent_flip(Categoria, Percentual, Ano, 1)
+
+grafico
+```
+
+<!-- Em relação as informações de unidades de Postos do Cadasto Único e o atendimento de Grupos Populacionais Tradicionais e Específicos - GPTEs, destaca-se através do @fig-gptes-cadunico o percentual de unidades de postos do Cadastro Único que informam atender no período de 2020 a 2022. -->
+
+```{r fig-gptes-cadunico, fig.cap = "Unidades que realizam cadastramento de famílias pertencentes a Grupos Tradicionais e Específicos (GPTEs) - Brasil, 2020 a 2022", fig.footer = "Fonte: MDS, Censo SUAS",eval=FALSE}
+
+grafico <- f_sim(posto_cadunico_2020,q20_1,"2020") %>%
+          bind_rows(f_sim(posto_cadunico_2021,q20_1,"2021"))%>%
+          bind_rows(f_sim(posto_cadunico_2022,q20_1, "2022"))%>%
+
+  # 2023 e 2024 não tem essa pergunta
+  
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+O @fig-visit_dom mostra as situações que levam os Postos de Cadastro Único a realizarem entrevistas domiciliares. Destaca-se nos últimos 2 anos da série, 2023 e 2024, **aumento expressivo**, em torno de 10 pontos percentuais em cada ano, **dos postos que relataram realizar entrevistas domiciliares para famílias incluídas em Averiguação Cadastral, partindo de 42,3% dos postos em 2022 e chegando em 62,3% dos postos em 2024**, situação que é a mais frequente motivação para realização das entrevistas domiciliares pelos Postos de Cadastro Único.
+
+Destaca-se também em 2024 o aumento no percentual de postos que realizaram entrevistas domiciliares para inclusão ou atualização de dados de famílias com BPC, que vinha de uma sequencia de quedas em torno de 1 ponto percentual a cada ano, de 2020 a 2023, e subiu mais de 6 pontos percentuais em 2024, chegando a 46,3% dos postos. O percentual de postos que realizaram entrevistas domiciliares para a inclusão ou atualização cadastral também teve significativo aumento em 2024, de 37,7% em 2023 para 44,5%.
+
+```{r fig-visit_dom, fig.cap = "Percentual de Postos de Cadastro Único por situações em que são realizadas entrevistas domiciliares - Brasil, 2020 a 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+#| fig-height: 6
+
+visit_dom= function(df, q, ano, cod_categoria){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+  cod_categoria <- quo_name(cod_categoria)
+
+#2020
+  categoria <- case_when(!! cod_categoria == "1"~"Para a inclusão ou atualização cadastral",
+                         !! cod_categoria == "2"~"Para apurar denúncias",
+                         !! cod_categoria == "3"~"Para famílias incluídas em Averiguação Cadastral",
+                         !! cod_categoria == "4"~"Para inclusão ou atualização de dados de famílias com BPC",
+                         !! cod_categoria == "5"~"Para inclusão ou atualização de dados de famílias pertencentes à GPTEs",
+                         !! cod_categoria == "6"~"Para inclusão ou atualização de dados de famílias que moram em locais de difícil acesso",
+                         !! cod_categoria == "7"~"Outros")
+
+
+  df %>%
+    select(!! q) %>%
+    filter(!is.na(!! q)) %>%
+    group_by(!! q) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    filter(!! q == "Sim, com frequência") %>%
+    mutate("Categoria" = categoria, "Ano" = !! ano)
+}
+
+ tabela <- visit_dom (posto_cadunico_2020,q19_1,"2020","1") %>%
+  bind_rows(visit_dom(posto_cadunico_2020,q19_2,"2020","2")) %>%
+  bind_rows(visit_dom(posto_cadunico_2020,q19_3,"2020","3")) %>%
+  bind_rows(visit_dom(posto_cadunico_2020,q19_4,"2020","4")) %>%
+  bind_rows(visit_dom(posto_cadunico_2020,q19_5,"2020","5")) %>%
+  bind_rows(visit_dom(posto_cadunico_2020,q19_6,"2020","6")) %>%
+  bind_rows(visit_dom(posto_cadunico_2020,q19_99,"2020","7")) %>%
+
+  bind_rows(visit_dom(posto_cadunico_2021,q19_1,"2021","1")) %>%
+  bind_rows(visit_dom(posto_cadunico_2021,q19_2,"2021","2")) %>%
+  bind_rows(visit_dom(posto_cadunico_2021,q19_3,"2021","3")) %>%
+  bind_rows(visit_dom(posto_cadunico_2021,q19_4,"2021","4")) %>%
+  bind_rows(visit_dom(posto_cadunico_2021,q19_5,"2021","5")) %>%
+  bind_rows(visit_dom(posto_cadunico_2021,q19_6,"2021","6")) %>%
+  bind_rows(visit_dom(posto_cadunico_2021,q19_99,"2021","7")) %>%
+
+  bind_rows(visit_dom(posto_cadunico_2022,q19_1,"2022","1")) %>%
+  bind_rows(visit_dom(posto_cadunico_2022,q19_2,"2022","2")) %>%
+  bind_rows(visit_dom(posto_cadunico_2022,q19_3,"2022","3")) %>%
+  bind_rows(visit_dom(posto_cadunico_2022,q19_4,"2022","4")) %>%
+  bind_rows(visit_dom(posto_cadunico_2022,q19_5,"2022","5")) %>%
+  bind_rows(visit_dom(posto_cadunico_2022,q19_6,"2022","6")) %>%
+  bind_rows(visit_dom(posto_cadunico_2022,q19_99,"2022","7")) %>%
+
+  bind_rows(visit_dom(posto_cadunico_2023,q14_1,"2023","1")) %>%
+  bind_rows(visit_dom(posto_cadunico_2023,q14_2,"2023","2")) %>%
+  bind_rows(visit_dom(posto_cadunico_2023,q14_3,"2023","3")) %>%
+  bind_rows(visit_dom(posto_cadunico_2023,q14_4,"2023","4")) %>%
+  bind_rows(visit_dom(posto_cadunico_2023,q14_5,"2023","5")) %>%
+  bind_rows(visit_dom(posto_cadunico_2023,q14_6,"2023","6")) %>%
+  bind_rows(visit_dom(posto_cadunico_2023,q14_99,"2023","7")) %>%
+   
+  bind_rows(visit_dom(posto_cadunico_2024,q14_1,"2024","1")) %>%
+  bind_rows(visit_dom(posto_cadunico_2024,q14_2,"2024","2")) %>%
+  bind_rows(visit_dom(posto_cadunico_2024,q14_3,"2024","3")) %>%
+  bind_rows(visit_dom(posto_cadunico_2024,q14_4,"2024","4")) %>%
+  bind_rows(visit_dom(posto_cadunico_2024,q14_5,"2024","5")) %>%
+  bind_rows(visit_dom(posto_cadunico_2024,q14_6,"2024","6")) %>%
+  bind_rows(visit_dom(posto_cadunico_2024,q14_99,"2024","7")) %>%
+
+
+
+
+  ungroup() %>%
+  mutate(Categoria=str_wrap(Categoria,width=51))
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_percent_flip(Categoria, Percentual, Ano, 1)
+
+grafico
+```
+
+Vemos no @fig-redesuas os percentuais dos diversos **tipos de relacionamento dos Postos de Cadastro Único com os outros equipamentos da rede socioassistencial** (CRAS, CREAS, Centro POP, entre outros). Observa-se pouca variação nos percentuais em cada tipo de relacionamento, sendo **os tipos mais presentes, em mais de 90% dos postos, o encaminhamento das famílias para a rede socioassistencial de referência para inclusão em serviços socioassistenciais e o atendimento de famílias para inclusão e atualização cadastral encaminhadas pela rede socioassistencial**. Menos de 1% dos postos relatam não se relacionar com outros equipamentos da rede socioassistencial.
+
+```{r fig-redesuas, fig.cap = "Percentual de Postos de Cadastro Único segundo relação com os outros equipamentos da rede socioassistencial - Brasil, 2020 a 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+#| fig-height: 6
+
+rede_suas= function(df, q, ano, cod_categoria){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+  cod_categoria <- quo_name(cod_categoria)
+
+#2022
+  categoria <- case_when(
+    !! cod_categoria == "1"~"Encaminha as famílias para a rede socioassistencial de referência para inclusão em serviços socioassistenciais",
+    !! cod_categoria == "2"~"Encaminha as famílias para a rede socioassistencial de referência para acesso a benefícios eventuais",
+    !! cod_categoria == "3"~"Atende famílias para inclusão e atualização cadastral encaminhadas pela rede socioassistencial",
+    !! cod_categoria == "4"~"Profissional da equipe do CadÚnico deste posto está alocado em outro equipamento para interlocução do CadÚnico com os programas,serviços e benefícios socioassistenciais",
+    !! cod_categoria == "5"~"Realiza Busca Ativa (cadastramento domiciliar, ações itinerantes, mutirões, etc) em conjunto com a rede socioassistencial",
+    !! cod_categoria == "6"~"Não se relaciona com outros equipamentos da rede socioassistencial")
+
+
+  df %>%
+    select(!! q) %>%
+    filter(!is.na(!! q)) %>%
+    group_by(!! q) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    filter(!! q == "Sim") %>%
+    mutate("Categoria" = categoria, "Ano" = !! ano)
+}
+
+ tabela <- rede_suas (posto_cadunico_2020,q32_1,"2020","1") %>%
+  bind_rows(rede_suas(posto_cadunico_2020,q32_2,"2020","2")) %>%
+  bind_rows(rede_suas(posto_cadunico_2020,q32_3,"2020","3")) %>%
+  bind_rows(rede_suas(posto_cadunico_2020,q32_4,"2020","4")) %>%
+  bind_rows(rede_suas(posto_cadunico_2020,q32_5,"2020","5")) %>%
+  bind_rows(rede_suas(posto_cadunico_2020,q32_0,"2020","6")) %>%
+
+  bind_rows(rede_suas(posto_cadunico_2021,q32_1,"2021","1")) %>%
+  bind_rows(rede_suas(posto_cadunico_2021,q32_2,"2021","2")) %>%
+  bind_rows(rede_suas(posto_cadunico_2021,q32_3,"2021","3")) %>%
+  bind_rows(rede_suas(posto_cadunico_2021,q32_4,"2021","4")) %>%
+  bind_rows(rede_suas(posto_cadunico_2021,q32_5,"2021","5")) %>%
+  bind_rows(rede_suas(posto_cadunico_2021,q32_0,"2021","6")) %>%
+
+  bind_rows(rede_suas(posto_cadunico_2022,q32_1,"2022","1")) %>%
+  bind_rows(rede_suas(posto_cadunico_2022,q32_2,"2022","2")) %>%
+  bind_rows(rede_suas(posto_cadunico_2022,q32_3,"2022","3")) %>%
+  bind_rows(rede_suas(posto_cadunico_2022,q32_4,"2022","4")) %>%
+  bind_rows(rede_suas(posto_cadunico_2022,q32_5,"2022","5")) %>%
+  bind_rows(rede_suas(posto_cadunico_2022,q32_0,"2022","6")) %>%
+
+  bind_rows(rede_suas(posto_cadunico_2023,q16_1,"2023","1")) %>%
+  bind_rows(rede_suas(posto_cadunico_2023,q16_2,"2023","2")) %>%
+  bind_rows(rede_suas(posto_cadunico_2023,q16_3,"2023","3")) %>%
+  bind_rows(rede_suas(posto_cadunico_2023,q16_4,"2023","4")) %>%
+  bind_rows(rede_suas(posto_cadunico_2023,q16_5,"2023","5")) %>%
+  bind_rows(rede_suas(posto_cadunico_2023,q16_0,"2023","6")) %>%
+   
+  bind_rows(rede_suas(posto_cadunico_2024,q16_1,"2024","1")) %>%
+  bind_rows(rede_suas(posto_cadunico_2024,q16_2,"2024","2")) %>%
+  bind_rows(rede_suas(posto_cadunico_2024,q16_3,"2024","3")) %>%
+  bind_rows(rede_suas(posto_cadunico_2024,q16_4,"2024","4")) %>%
+  bind_rows(rede_suas(posto_cadunico_2024,q16_5,"2024","5")) %>%
+  bind_rows(rede_suas(posto_cadunico_2024,q16_0,"2024","6")) %>%
+ 
+   
+ 
+  ungroup() %>%
+  mutate(Categoria=str_wrap(Categoria,width=58))
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_percent_flip(Categoria, Percentual, Ano, 1)
+
+grafico
+```
+
+```{=html}
+<!-- O @fig-igdbolsa sinaliza sobre a existência da participação das unidades do Cadastro único no planejamento dos recursos recebidos no âmbito do IGD-PBF (Índice de Gestão Descentralizada da Gestão do Bolsa Família e Cadastro Único).
+
+Trata-se de um recurso repassado aos estados e municípios para apoio a gestão do Cadastro Único e Bolsa Família. Esta informação é referente a respostas do formulário dos postos de cadastramento em âmbito dos municípios. -->
+```
+
+```{r fig-igdbolsa, fig.cap = "Unidades de Postos do Cadastro Único quanto a participação no planejamento do IGD Bolsa Família - Brasil, 2020 - 2021 - 2022", fig.footer = "Fonte: MDS, Censo SUAS",eval=FALSE}
+
+igd_pbf  = function(df, q, ano){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+
+  df %>%
+    select("Nível" = !! q) %>%
+    filter(!is.na(Nível)) %>%
+    mutate(Nível = factor(Nível, levels = c("Não, o planejamento é realizado exclusivamente pelo órgão gestor municipal",
+                                            "Sim, é ouvido e indica necessidades",
+                                            "Sim, indica necessidades e consegue influenciar no processo decisório",
+                                            "Não sabe informar"))) %>%
+    group_by(Nível) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    mutate("Categoria" = !! ano)
+}
+
+grafico <- igd_pbf(posto_cadunico_2020, q29, "2020") %>%
+   bind_rows(igd_pbf(posto_cadunico_2021, q29, "2021")) %>%
+   bind_rows(igd_pbf(posto_cadunico_2022, q29, "2022")) %>%
+  
+  #2023 e 2024 não tem essa pergunta
+
+  f_grafico_col_stack_percent(Categoria, Percentual, Nível, 4)
+
+grafico
+```
+
+```{r fig-coord_cadunico, fig.cap = "Percentual de Postos do Cadastro Único que possuem coordenador - Brasil, 2020 - 2021 - 2022", fig.footer = "Fonte: MDS, Censo SUAS", eval=FALSE}
+
+grafico <- f_sim(posto_cadunico_2020, q39_1, "2020") %>%
+  bind_rows(f_sim(posto_cadunico_2021, q39_1, "2021"))%>%
+  bind_rows(f_sim(posto_cadunico_2022, q39_1, "2022"))%>%
+  
+  #2023 e 2024 não tem essa pergunta
+
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+```{=html}
+<!-- ## Considerações Finais
+
+A Assistência Social é uma política estabelecida na Constituição e regulamentada em lei, normas, decretos, pactos, entre outros. É importante para seu melhor funcionamento a existência de padrões de gestão em todos os entes federados. As séries de dados coletadas anualmente no Censo SUAS mostram avanços e desafios para a gestão do SUAS.
+
+Os órgãos gestores da Assistência Social, tanto os estaduais quanto os municipais, são estruturas fundamentais para a execução desta política. Para garantia dos direitos atendidos pela Assistência Social, é preciso planejamento, ofertas continuadas, padrões de atendimento, etc.
+
+Assim, para consolidação desta política, é importante que todos os entes federados busquem implementar estruturas administrativas conforme orientado nos pactos, na LOAS, nas deliberação das conferências nacionais, entre outros.
+
+No que diz respeito à formalização das subdivisões administrativas na estrutura dos órgãos gestores estaduais, destaca-se em 2023 o crescimento, em relação a 2022, de 18 para 21 estados que possuíam formalizada a subdivisão de Gestão do Cadastro Único e Programa Bolsa Família. Nos municípios houve crescimento de 1 ou 2 pontos percentuais na formalização de todas as subdivisões administrativas, exceto da subdivisão de Gestão do SUAS, que permaneceu formalizada em 70% dos municípios.
+
+A transferência fundo-a-fundo garante maior qualidade na distribuição dos recursos, já que estes são fiscalizados pelos órgãos de controle social e passam pelo crivo das Comissões Intergestores Bipartite e Tripartite. Em 2023, assim como nos anos anteriores, apenas 1 estado não cofinanciou os municípios, e todos os que cofinanciaram utilizaram transferência fundo-a-fundo. O bloco de financiamento dos Serviços de Proteção Social Especial de Média Complexidade continua sendo o com maior número de estados que destinam recursos para o cofinanciamento, com 23 estados, enquanto houve uma redução no número de estados que destinaram recursos para o bloco dos Serviços de Proteção Social Especial de Alta Complexidade, de 20 estados em 2022 para 18 estados em 2023. Ainda sobre este tema, destaca-se, para ambos os entes federados, o aumento do número de ordenadores de despesa do Fundo de Assistência Social que são, também, gestores da pasta de Assistência Social.
+
+Quanto aos equipamentos que realizam cadastramento no Cadastro Único, observou-se em 2023 um aumento no percentual de Postos exclusivos de Cadastro Único, de 31% para 32%, com consequente redução de 69% para 68% dos outros tipos de unidades da rede socioassistencial (CRAS, CREAS e Centro POP) no total de equipamentos, número total que aumentou 1,8%, de 9.327 para 9.499.
+
+Nestes Postos exclusivos de Cadastro Único destaca-se em 2023 o aumento de 5 pontos percentuais no percentual de Postos que realizam Busca Ativa (cadastramento domiciliar, ações itinerantes, mutirões, etc) em conjunto com a rede socioassistencial, indo de 73% em 2022 para 78% dos Postos em 2023. -->
+```

@@ -1,0 +1,1278 @@
+```{r}
+source("_setup.R")
+source("_funcoes.R")
+source("_municipios.R")
+source("_cras.R")
+source("_creas.R")
+source("_famacol.R")
+source("_gm.R")
+```
+
+# Serviços e Benefícios ofertados pelo SUAS
+
+A Assistência Social organiza-se por provisões e elas correspondem a seguranças previstas na integração de serviços e benefícios. No que se refere aos serviços, há a previsão de dois tipos de proteção, conforme o Art. 6º-A da [Lei Orgânica da Assistência Social (LOAS)](http://www.planalto.gov.br/ccivil_03/Leis/L8742compilado.htm):
+
+-   a Proteção Social Básica, definida como "conjunto de serviços, programas, projetos e benefícios da assistência social que visa a prevenção de situações de vulnerabilidade e risco social por meio do desenvolvimento de potencialidades e aquisições e do fortalecimento de vínculos familiares e comunitários"; e
+
+-   a Proteção Social Especial, definida como "conjunto de serviços, programas e projetos que tem por objetivo contribuir para a reconstrução de vínculos familiares e comunitários, a defesa de direito, o fortalecimento das potencialidades e aquisições e a proteção de famílias e indivíduos para o enfrentamento das situações de violação de direitos".
+
+    Este capítulo apresenta alguns dados do Censo SUAS relativos à oferta de serviços e benefícios da Assistência Social no âmbito da Proteção Social Básica e da Proteção Social Especial.
+
+## Serviços da Proteção Social Básica
+
+A Proteção Social Básica destina-se à população que vive em situação de vulnerabilidade social decorrente da pobreza, privação de renda, falta de acesso a serviços públicos, fragilização de vínculos familiares e de pertencimento social (discriminação etárias, étnicas, de gênero ou por deficiência), dentre outros.
+
+Os serviços do SUAS no âmbito da Proteção Social Básica são:
+
+-   Serviço de Proteção e Atendimento Integral à Família (PAIF);
+-   Serviço de Convivência e Fortalecimento de Vínculos (SCFV);
+-   Serviço de Proteção Social Básica no Domicílio para Pessoas com Deficiência e Idosas; e
+-   Serviço de Proteção Social Básica no Domicílio para Gestantes e Crianças de 0 a 6 anos.
+
+### Serviço de Proteção e Atendimento Integral à Família (PAIF)
+
+O PAIF é oferecido em todos os Centros de Referência da Assistência Social (CRAS).
+
+De acordo com a [Tipificação Nacional de Serviços Socioassistenciais](https://www.mds.gov.br/webarquivos/publicacao/assistencia_social/Normativas/tipificacao.pdf), o PAIF "consiste no trabalho social com famílias, de caráter continuado, com a finalidade de fortalecer a função protetiva das famílias, prevenir a ruptura dos seus vínculos, promover seu acesso e usufruto de direitos e contribuir na melhoria de sua qualidade de vida. Prevê o desenvolvimento de potencialidades e aquisições das famílias e o fortalecimento de vínculos familiares e comunitários, por meio de ações de caráter preventivo, protetivo e proativo". O trabalho social do PAIF deve utilizar-se de estratégias de ações e atendimentos coletivos uma vez que as causas da pobreza e da desigualdades são estruturais e estão presentes nos territórios.
+
+O @fig-paif_cras_maiores apresenta as atividades desenvolvidas no âmbito do PAIF que concentraram os maiores percentuais de CRAS que relataram sua realização em 2024, com destaque para as visitas domiciliares, realizadas por 99% das unidades.
+
+```{r}
+paif_cras= function(df, q, ano, cod_categoria){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+  cod_categoria <- quo_name(cod_categoria)
+
+  categoria <- case_when(
+    !! cod_categoria == "1"~"Acolhida em Grupo realizada por profissional de nível superior",
+    !! cod_categoria == "2"~"Acolhida Particularizada realizada por técnica/o de nível superior",
+    !! cod_categoria == "3"~"Acompanhamento de famílias",
+    !! cod_categoria == "4"~"Acompanhamento dos encaminhamentos realizados",
+    !! cod_categoria == "5"~"Atendimento particularizado de famílias ou indivíduos",
+    !! cod_categoria == "6"~"Registro dos acompanhamentos familiares em prontuário ou registro das famílias acompanhadas",
+    !! cod_categoria == "7"~"Elaboração do Plano de Acompanhamento Familiar",
+    !! cod_categoria == "8"~"Grupo/oficina com famílias",
+    !! cod_categoria == "9"~"Visitas Domiciliares",
+    !! cod_categoria == "10"~"Palestras",
+    !! cod_categoria == "11"~"Campanhas ou eventos comunitários",
+    !! cod_categoria == "12"~"Apoio para obtenção de Documentação pessoal",
+    !! cod_categoria == "13"~"Orientação/acompanhamento para inserção no BPC",
+    !! cod_categoria == "14"~"Encaminhamento de famílias ou indivíduos para a rede de serviço socioassistencial",
+    !! cod_categoria == "15"~"Encaminhamento de famílias ou indivíduos para outras políticas públicas (educação, habitação, saúde, trabalho, etc.)",
+    !! cod_categoria == "16"~"Oferta de Benefícios Eventuais",
+    !! cod_categoria == "17"~"Encaminhamento para inserção/atualização de famílias no Cadastro Único",
+    !! cod_categoria == "8A"~"Busca Ativa para inserção e/ou adesão de famílias ao acompanhamento familiar",
+    !! cod_categoria == "10A"~"Encaminhamento de famílias com gestantes e criança na primeira infância para o PCF",
+    !! cod_categoria == "12A"~"Encaminhamentos para acesso a qualificação profissional e serviços de intermediação de mão-de-obra",
+    !! cod_categoria == "13A"~"Encaminhamento para o Programa ACESSUAS Trabalho",
+    !! cod_categoria == "18"~"Atendimento e acompanhamentos de famílias em descumprimento de condicionalidades do PBF",
+    !! cod_categoria == "19"~"Registro dos atendimentos/família atendidas em prontuário",
+    !! cod_categoria == "21"~"Registro do atendimento e do acompanhamento das famílias beneficiárias do Programa Bolsa Família no Sistema de Condicionalidades (Sicon)",
+    !! cod_categoria == "23"~"Orientação e emissão da carteira do Idoso",
+    !! cod_categoria == "25"~"Orientação e apoio a famílias atendidas pelo Programa Criança Feliz",
+    !! cod_categoria == "26"~"Orientação e apoio a famílias com crianças e adolescente BPC- Escola",
+    !! cod_categoria == "27"~"Atenção a famílias de mulheres em cumprimento de prisão domiciliar",
+    !! cod_categoria == "28"~"Atenção a famílias de mulheres presas em flagrantes com crianças, filhos com deficiência, grávidas e lactantes",
+    !! cod_categoria == "29"~"Escuta qualificada/especializada diante da identificação de relato livre, sinais ou suspeita de situações de violências envolvendo crianças e adolescentes e suas famílias",
+    !! cod_categoria == "30"~"Compartilhamento de informações com a rede de proteção por meio de relatórios, conforme previsto em Orientações Técnicas",
+    !! cod_categoria == "99"~"Outros")
+  
+  df %>%
+    select(!! q) %>%
+    group_by(!! q) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    filter(!! q == "Sim" | !! q == 1) %>%
+    select(!(!! q)) %>%
+    mutate("Categoria" = categoria, "Ano" = !! ano)
+}
+```
+
+```{r fig-paif_cras_maiores, fig.cap = "Percentual de CRAS que desenvolvem atividades no âmbito do PAIF, atividades com maiores percentuaia em 2023 - Brasil, 2015, 2022, 2023 e 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+# #| fig-height: 30
+
+ tabela <- 
+#  paif_cras (cras_2015,q13_1,"2015","1") %>%
+  paif_cras(cras_2015,q13_2,"2015","2") %>%
+  bind_rows(paif_cras(cras_2015,q13_3,"2015","3")) %>%
+  bind_rows(paif_cras(cras_2015,q13_4,"2015","4")) %>%
+  bind_rows(paif_cras(cras_2015,q13_5,"2015","5")) %>%
+#  bind_rows(paif_cras(cras_2015,q13_6,"2015","6")) %>%
+#  bind_rows(paif_cras(cras_2015,q13_7,"2015","7")) %>%
+#  bind_rows(paif_cras(cras_2015,q13_8,"2015","8")) %>% 
+  bind_rows(paif_cras(cras_2015,q13_9,"2015","9")) %>% 
+#  bind_rows(paif_cras(cras_2015,q13_10,"2015","10")) %>% 
+#  bind_rows(paif_cras(cras_2015,q13_11,"2015","11")) %>% 
+  bind_rows(paif_cras(cras_2015,q13_12,"2015","12")) %>% 
+#  bind_rows(paif_cras(cras_2015,q13_13,"2015","13")) %>% 
+  bind_rows(paif_cras(cras_2015,q13_14,"2015","14")) %>% 
+  bind_rows(paif_cras(cras_2015,q13_15,"2015","15")) %>% 
+#  bind_rows(paif_cras(cras_2015,q13_16,"2015","16")) %>% 
+  bind_rows(paif_cras(cras_2015,q13_17,"2015","17")) %>%
+
+#  bind_rows(paif_cras(cras_2022,q13_1,"2022","1")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_2,"2022","2")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_3,"2022","5")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_4,"2022","8")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_5,"2022","10")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_6,"2022","11")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_7,"2022","9")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_8,"2022","8A")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_9,"2022","14")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_10,"2022","10A")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_11,"2022","15")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_12,"2022","12A")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_13,"2022","13A")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_14,"2022","17")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_15,"2022","4")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_16,"2022","3")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_17,"2022","7")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_18,"2022","18")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_19,"2022","19")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_20,"2022","6")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_21,"2022","21")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_22,"2022","12")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_23,"2022","23")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_24,"2022","16")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_25,"2022","25")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_26,"2022","26")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_27,"2022","27")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_28,"2022","28")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_29,"2022","29")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_30,"2022","30")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_99,"2022","99")) %>%
+
+#  bind_rows(paif_cras(cras_2023,q12_1,"2023","1")) %>%
+  bind_rows(paif_cras(cras_2023,q12_2,"2023","2")) %>%
+  bind_rows(paif_cras(cras_2023,q12_3,"2023","5")) %>%
+#  bind_rows(paif_cras(cras_2023,q12_4,"2023","8")) %>%
+#  bind_rows(paif_cras(cras_2023,q12_5,"2023","10")) %>%
+#  bind_rows(paif_cras(cras_2023,q12_6,"2023","11")) %>%
+  bind_rows(paif_cras(cras_2023,q12_7,"2023","9")) %>%
+  bind_rows(paif_cras(cras_2023,q12_8,"2023","8A")) %>%
+  bind_rows(paif_cras(cras_2023,q12_9,"2023","14")) %>%
+  bind_rows(paif_cras(cras_2023,q12_10,"2023","15")) %>%
+  bind_rows(paif_cras(cras_2023,q12_11,"2023","17")) %>%
+  bind_rows(paif_cras(cras_2023,q12_12,"2023","4")) %>%
+  bind_rows(paif_cras(cras_2023,q12_13,"2023","3")) %>%
+#  bind_rows(paif_cras(cras_2023,q12_14,"2023","7")) %>%
+#  bind_rows(paif_cras(cras_2023,q12_15,"2023","18")) %>%
+#  bind_rows(paif_cras(cras_2023,q12_16,"2023","6")) %>%
+  bind_rows(paif_cras(cras_2023,q12_17,"2023","12")) %>%
+#  bind_rows(paif_cras(cras_2023,q12_18,"2023","23")) %>%
+#  bind_rows(paif_cras(cras_2023,q12_19,"2023","16")) %>%
+#  bind_rows(paif_cras(cras_2023,q12_99,"2023","99")) %>%
+  
+  
+#  bind_rows(paif_cras(cras_2024,q12_1,"2024","1")) %>%
+  bind_rows(paif_cras(cras_2024,q12_2,"2024","2")) %>%
+  bind_rows(paif_cras(cras_2024,q12_3,"2024","5")) %>%
+#  bind_rows(paif_cras(cras_2024,q12_4,"2024","8")) %>%
+#  bind_rows(paif_cras(cras_2024,q12_5,"2024","10")) %>%
+#  bind_rows(paif_cras(cras_2024,q12_6,"2024","11")) %>%
+  bind_rows(paif_cras(cras_2024,q12_7,"2024","9")) %>%
+  bind_rows(paif_cras(cras_2024,q12_8,"2024","8A")) %>%
+  bind_rows(paif_cras(cras_2024,q12_9,"2024","14")) %>%
+  bind_rows(paif_cras(cras_2024,q12_10,"2024","15")) %>%
+  bind_rows(paif_cras(cras_2024,q12_11,"2024","17")) %>%
+  bind_rows(paif_cras(cras_2024,q12_12,"2024","4")) %>%
+  bind_rows(paif_cras(cras_2024,q12_13,"2024","3")) %>%
+#  bind_rows(paif_cras(cras_2024,q12_14,"2024","7")) %>%
+#  bind_rows(paif_cras(cras_2024,q12_15,"2024","18")) %>%
+#  bind_rows(paif_cras(cras_2024,q12_16,"2024","6")) %>%
+  bind_rows(paif_cras(cras_2024,q12_17,"2024","12")) %>%
+#  bind_rows(paif_cras(cras_2024,q12_18,"2024","23")) %>%
+#  bind_rows(paif_cras(cras_2024,q12_19,"2024","16")) %>%
+#  bind_rows(paif_cras(cras_2024,q12_99,"2024","99")) %>%
+
+  
+
+  ungroup() %>%
+  mutate(Categoria=str_wrap(Categoria,width=62))
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_percent_flip(Categoria, Percentual, Ano, 1)
+
+grafico
+```
+
+Já o @fig-paif_cras-menores apresenta as atividades do PAIF que registraram os menores percentuais de unidades do CRAS que relataram sua realização em 2024. Entre elas, destacam-se a elaboração do Plano de Acompanhamento Familiar, realizada por 82% das unidades, e o registro das famílias acompanhadas, realizado por 92% dos CRAS — percentual que se manteve em relação ao ano anterior. Cabe ressaltar que o registro dos acompanhamentos familiares em prontuário é de caráter obrigatório.
+
+```{r fig-paif_cras-menores, fig.cap = "Percentual de CRAS que desenvolvem atividades no âmbito do PAIF, atividades com menores percentuaia em 2023 - Brasil, 2015, 2022, 2023 e 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+# #| fig-height: 30
+
+ tabela <- 
+   paif_cras (cras_2015,q13_1,"2015","1") %>%
+#  bind_rows(paif_cras(cras_2015,q13_2,"2015","2")) %>%
+#  bind_rows(paif_cras(cras_2015,q13_3,"2015","3")) %>%
+#  bind_rows(paif_cras(cras_2015,q13_4,"2015","4")) %>%
+#  bind_rows(paif_cras(cras_2015,q13_5,"2015","5")) %>%
+  bind_rows(paif_cras(cras_2015,q13_6,"2015","6")) %>%
+  bind_rows(paif_cras(cras_2015,q13_7,"2015","7")) %>%
+  bind_rows(paif_cras(cras_2015,q13_8,"2015","8")) %>% 
+#  bind_rows(paif_cras(cras_2015,q13_9,"2015","9")) %>% 
+  bind_rows(paif_cras(cras_2015,q13_10,"2015","10")) %>% 
+  bind_rows(paif_cras(cras_2015,q13_11,"2015","11")) %>% 
+#  bind_rows(paif_cras(cras_2015,q13_12,"2015","12")) %>% 
+#  bind_rows(paif_cras(cras_2015,q13_13,"2015","13")) %>% 
+#  bind_rows(paif_cras(cras_2015,q13_14,"2015","14")) %>% 
+#  bind_rows(paif_cras(cras_2015,q13_15,"2015","15")) %>% 
+  bind_rows(paif_cras(cras_2015,q13_16,"2015","16")) %>% 
+#  bind_rows(paif_cras(cras_2015,q13_17,"2015","17")) %>%
+
+#  bind_rows(paif_cras(cras_2022,q13_1,"2022","1")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_2,"2022","2")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_3,"2022","5")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_4,"2022","8")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_5,"2022","10")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_6,"2022","11")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_7,"2022","9")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_8,"2022","8A")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_9,"2022","14")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_10,"2022","10A")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_11,"2022","15")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_12,"2022","12A")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_13,"2022","13A")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_14,"2022","17")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_15,"2022","4")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_16,"2022","3")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_17,"2022","7")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_18,"2022","18")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_19,"2022","19")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_20,"2022","6")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_21,"2022","21")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_22,"2022","12")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_23,"2022","23")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_24,"2022","16")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_25,"2022","25")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_26,"2022","26")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_27,"2022","27")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_28,"2022","28")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_29,"2022","29")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_30,"2022","30")) %>%
+#  bind_rows(paif_cras(cras_2022,q13_99,"2022","99")) %>%
+
+  bind_rows(paif_cras(cras_2023,q12_1,"2023","1")) %>%
+#  bind_rows(paif_cras(cras_2023,q12_2,"2023","2")) %>%
+#  bind_rows(paif_cras(cras_2023,q12_3,"2023","5")) %>%
+  bind_rows(paif_cras(cras_2023,q12_4,"2023","8")) %>%
+  bind_rows(paif_cras(cras_2023,q12_5,"2023","10")) %>%
+  bind_rows(paif_cras(cras_2023,q12_6,"2023","11")) %>%
+#  bind_rows(paif_cras(cras_2023,q12_7,"2023","9")) %>%
+#  bind_rows(paif_cras(cras_2023,q12_8,"2023","8A")) %>%
+#  bind_rows(paif_cras(cras_2023,q12_9,"2023","14")) %>%
+#  bind_rows(paif_cras(cras_2023,q12_10,"2023","15")) %>%
+#  bind_rows(paif_cras(cras_2023,q12_11,"2023","17")) %>%
+#  bind_rows(paif_cras(cras_2023,q12_12,"2023","4")) %>%
+#  bind_rows(paif_cras(cras_2023,q12_13,"2023","3")) %>%
+  bind_rows(paif_cras(cras_2023,q12_14,"2023","7")) %>%
+  bind_rows(paif_cras(cras_2023,q12_15,"2023","18")) %>%
+  bind_rows(paif_cras(cras_2023,q12_16,"2023","6")) %>%
+#  bind_rows(paif_cras(cras_2023,q12_17,"2023","12")) %>%
+  bind_rows(paif_cras(cras_2023,q12_18,"2023","23")) %>%
+  bind_rows(paif_cras(cras_2023,q12_19,"2023","16")) %>%
+#  bind_rows(paif_cras(cras_2023,q12_99,"2023","99")) %>%
+  
+  
+  bind_rows(paif_cras(cras_2024,q12_1,"2024","1")) %>%
+#  bind_rows(paif_cras(cras_2024,q12_2,"2024","2")) %>%
+#  bind_rows(paif_cras(cras_2024,q12_3,"2024","5")) %>%
+  bind_rows(paif_cras(cras_2024,q12_4,"2024","8")) %>%
+  bind_rows(paif_cras(cras_2024,q12_5,"2024","10")) %>%
+  bind_rows(paif_cras(cras_2024,q12_6,"2024","11")) %>%
+#  bind_rows(paif_cras(cras_2024,q12_7,"2024","9")) %>%
+#  bind_rows(paif_cras(cras_2024,q12_8,"2024","8A")) %>%
+#  bind_rows(paif_cras(cras_2024,q12_9,"2024","14")) %>%
+#  bind_rows(paif_cras(cras_2024,q12_10,"2024","15")) %>%
+#  bind_rows(paif_cras(cras_2024,q12_11,"2024","17")) %>%
+#  bind_rows(paif_cras(cras_2024,q12_12,"2024","4")) %>%
+#  bind_rows(paif_cras(cras_2024,q12_13,"2024","3")) %>%
+  bind_rows(paif_cras(cras_2024,q12_14,"2024","7")) %>%
+  bind_rows(paif_cras(cras_2024,q12_15,"2024","18")) %>%
+  bind_rows(paif_cras(cras_2024,q12_16,"2024","6")) %>%
+#  bind_rows(paif_cras(cras_2024,q12_17,"2024","12")) %>%
+  bind_rows(paif_cras(cras_2024,q12_18,"2024","23")) %>%
+  bind_rows(paif_cras(cras_2024,q12_19,"2024","16")) %>%
+#  bind_rows(paif_cras(cras_2024,q12_99,"2024","99")) %>%
+
+
+  ungroup() %>%
+  mutate(Categoria=str_wrap(Categoria,width=62))
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = rev(ordenado))) %>%
+  f_grafico_col_percent_flip(Categoria, Percentual, Ano, 1)
+
+grafico
+```
+
+<!--Em relação a atendimento Povos e comunidades Tradicionais, \footnote{a partir de 2019 a pergunta foi alterada} em 2018, 31% dos CRAS informaram que possuem povos e comunidades tradicionais em seu território de abrangência. Esse dado avança em relação ao ano de 2012..-->
+
+.
+
+```{r povos-tradicionais_cras, fig.cap = "Percentual de CRAS que possuem povos e comunidades tradicionais no território de abrangencia, 2012 - 2018", fig.footer = "Fonte: MDS, Censo SUAS.", eval=FALSE}
+
+grafico <- f_sim(cras_2012, q40, "2012") %>%
+  bind_rows(f_sim(cras_2013, q51, "2013")) %>%
+  bind_rows(f_sim(cras_2014, q52, "2014")) %>%
+  bind_rows(f_sim(cras_2015, q44, "2015")) %>%
+  bind_rows(f_sim(cras_2016, q37, "2016")) %>%
+  bind_rows(f_sim(cras_2017, q42, "2017")) %>%
+  bind_rows(f_sim(cras_2018, q_47, "2018")) %>%
+ 
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+```{=html}
+<!-- Em relação as especifidades de Povos e comunidades Tradicionais atendidos pelo PAIF e PAEFI, destaca-se que dos seis povos e comunidades destacadas, os maiores registros de atendimento no PAIF são Públicos de comnunidades quilombolas com 72% dos CRAS e Ribeirinhos com registros de 70% das undiades conforme pode ser observado no \Cref{fig:CRAS-tradicionais}.
+
+No que se refere as regiões, destaca que o Nordeste, Sudeste e Sul registram maior demanda de atendimento do público de comunidades quilombolas sendo respectivamente 78%, 70% e 67% das undiades com registros deste publico. A Região Norte e Centro Oeste tem maior número de atendimento a públicos de comunidades ribeirinhas com 72% e 64% respectivamente . -->
+```
+
+```{r CRAS-tradicionais, fig.cap = "Percentual de CRAS que atendem povos e comunidades tradicionais, por grupos , Brasil e grandes regiões, 2022", fig.footer = "Fonte: MDS, Censo SUAS.", eval=FALSE}
+
+# Pergunta mudou em 2023 e 2024
+
+grafico <- f_selecao_regiao_grupo (cras_2022, q65_1_1, "Sim", IBGE, "Povos Indígenas")%>%
+    bind_rows(f_selecao_regiao_grupo(cras_2022, q65_2_1, "Sim", IBGE, "Comunidade Quilombola"))%>%
+    bind_rows(f_selecao_regiao_grupo(cras_2022, q65_3_1, "Sim", IBGE, "Comunidade Ribeirinha"))%>%
+    bind_rows(f_selecao_regiao_grupo(cras_2022, q65_4_1, "Sim", IBGE, "Povos Ciganos"))%>%
+    bind_rows(f_selecao_regiao_grupo(cras_2022, q65_5_1, "Sim", IBGE, "Povos de Matriz Africana e de terreiro"))%>%
+    bind_rows(f_selecao_regiao_grupo(cras_2022, q65_6_1, "Sim", IBGE, "Comunidades Extrativistas"))%>%
+    bind_rows(f_selecao_regiao_grupo(cras_2022, q65_9_1, "Sim", IBGE, "outros povos e comunidades tradicionais"))%>%
+
+  f_grafico_col_group_percent(Região, Percentual, Grupo, 4)
+
+grafico
+```
+
+### Serviço de Convivência e Fortalecimento de Vínculos (SCFV)
+
+O SCFV é tipificado como "serviço realizado em grupos, organizado a partir de percursos, de modo a garantir aquisições progressivas aos seus usuários, de acordo com o seu ciclo de vida, a fim de complementar o trabalho social com famílias e prevenir a ocorrência de situações de risco social".
+
+O @fig-CRAS-SCFV apresenta o percentual de CRAS que executam diretamente o SCFV. Em 2024, 80% dos CRAS informaram realizar a execução direta desse serviço, o que representa uma redução de 2 pontos percentuais em relação aos anos de 2022 e 2023. A análise da série histórica, iniciada em 2014, evidencia uma tendência gradual de diminuição da participação dos CRAS na execução direta do SCFV, com exceção do período entre 2021 e 2023, quando se observou uma recuperação após a queda acentuada registrada em 2020, em decorrência da pandemia de COVID-19.
+
+Ressalta-se que o SCFV também pode ser ofertado por meio dos Centros de Convivência, tanto governamentais quanto vinculados às Organizaçõe da Sociedade Civil.
+
+```{r fig-CRAS-SCFV, fig.cap = "Percentual de CRAS que executam diretamente os Serviços de Convivência e Fortalecimento de Vínculos - Brasil, 2014 a 2024", fig.footer = "Fonte: MDS, Censo SUAS"}
+
+grafico <- 
+  f_sim(cras_2014, q19, "2014") %>%
+  bind_rows(f_sim(cras_2015, q16, "2015")) %>%
+  bind_rows(f_sim(cras_2016, q15, "2016")) %>%
+  bind_rows(f_sim(cras_2017, q16, "2017")) %>%
+  bind_rows(f_sim(cras_2018, q_16, "2018")) %>%
+  bind_rows(f_sim(cras_2019, q15, "2019")) %>%
+  bind_rows(f_sim(cras_2020, q17, "2020")) %>%
+  bind_rows(f_sim(cras_2021, q17, "2021")) %>%
+  bind_rows(f_sim(cras_2022, q17, "2022")) %>%
+  bind_rows(f_sim(cras_2023, q15, "2023")) %>%
+  bind_rows(f_sim(cras_2024, q15, "2024")) %>%
+
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+<!-- Dos 2.122 CRAS que informaram que havia povos e comunidades tradicionais em seu território de abrangência, 896 informaram ter atendido Comunidades Quilombolas (38,4%), seguidos por 615 CRAS que informaram ter atendido Comunidades Ribeirinhas (26,3%) e 611 que informaram ter atendido Povos Indígenas (26,2%) (Gráfico 27). -->
+
+### Serviço de Proteção Social Básica no Domicílio para Pessoas com Deficiência e Idosas
+
+De acordo com a Tipificação Nacional de Serviços Socioassistenciais, o Serviço de Proteção Social Básica no Domicílio para Pessoas com Deficiência e Idosas "tem por finalidade a prevenção de agravos que possam provocar o rompimento de vínculos familiares e sociais dos usuários. Visa a garantia de direitos, o desenvolvimento de mecanismos para a inclusão social, a equiparação de oportunidades e a participação e o desenvolvimento da autonomia das pessoas com deficiência e pessoas idosas, a partir de suas necessidades e potencialidades individuais e sociais, prevenindo situações de risco, a exclusão e o isolamento".
+
+O @fig-CRAS-PSB apresenta o percentual de CRAS que executam diretamente o Serviço de Proteção Social Básica no Domicílio para Pessoas com Deficiência e Idosas. Observa-se uma redução desse percentual a partir de 2021, passando de 30% no período entre 2018 e 2020 para 24% em 2024.
+
+```{r fig-CRAS-PSB, fig.cap = "Percentual de CRAS que executam diretamente o Serviço de Proteção Social Básica no Domicílio para Pessoas com Deficiência e Idosas - Brasil, 2018 a 2024", fig.footer = "Fonte: MDS, Censo SUAS"}
+
+grafico <- f_sim(cras_2018, q_24, "2018") %>%
+  bind_rows(f_sim(cras_2019, q23, "2019")) %>%
+   bind_rows(f_sim(cras_2020, q24, "2020")) %>%
+   bind_rows(f_sim(cras_2021, q24, "2021")) %>%
+   bind_rows(f_sim(cras_2022, q24, "2022")) %>%
+   bind_rows(f_sim(cras_2023, q22, "2023")) %>%
+   bind_rows(f_sim(cras_2024, q34, "2024")) %>%
+
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+<!--Recentemente, a Resolução CNAS/MDS Nº 117, de 28 de Agosto de 2023, na qual aprovou o reordenamento e a atualização da tipificação, incluindo crianças e gestantes como público alvo do Serviço de Proteção Social Básica no Domicílio. Esta resolução foi aprovada na CIT e CNAS no ano de 2025 através das seguintes normativas: obs: vai para CNAS agora em novembro/2025, esperar validar para atualziar essa informação.-->
+
+## Serviços da Proteção Social Especial - Média Complexidade
+
+A Proteção Social Especial de Média Complexidade organiza a oferta de serviços, programas e projetos de caráter especializado que requerem maior estruturação técnica e operativa, com competências e atribuições definidas, destinados ao atendimento de famílias e indivíduos em situação de risco pessoal e social, por violação de direitos.
+
+É ofertada pelas seguintes Unidades do SUAS:
+
+-   Centros de Referência Especializados de Assistência Social (CREAS);
+-   Centros de Referência Especializados para População em Situação de Rua (Centro POP); e
+-   Centros-Dia.
+
+Os serviços de Proteção Social Especial ofertados na Média Complexidade são:
+
+-   Serviço de Proteção e Atendimento Especializado a Famílias e Indivíduos (PAEFI);
+-   Serviço de Proteção Social a Adolescentes em Cumprimento de Medida Socioeducativa de Liberdade Assistida (LA) e de Prestação de Serviços à Comunidade (PSC);
+-   Serviço Especializado em Abordagem Social;
+-   Serviço de Proteção Social Especial para Pessoas com Deficiência, Idosas e suas Famílias; e
+-   Serviço Especializado para Pessoas em Situação de Rua.
+
+Nos tópicos a seguir, os percentuais apresentados resultam da soma dos CREAS Regionais (Modelo I e II) com os CREAS Municipais, totalizando 2.883 CREAS, conforme informações coletadas na [base de dados do Censo SUAS](https://aplicacoes.mds.gov.br/sagi/snas/vigilancia/index2.php).
+
+### Serviço de Proteção e Atendimento Especializado a Famílias e Indivíduos (PAEFI)
+
+O PAEFI é tipificado como o "serviço de apoio, orientação e acompanhamento a famílias com um ou mais de seus membros em situação de ameaça ou violação de direitos", e "compreende atenções e orientações direcionadas para a promoção de direitos, a preservação e o fortalecimento de vínculos familiares, comunitários e sociais e para o fortalecimento da função protetiva das famílias diante do conjunto de condições que as vulnerabilizam e/ou as submetem a situações de risco pessoal e social".
+
+O @fig-paefi_creas apresenta as situações e os perfis que concentraram os maiores percentuais de CREAS que relataram a realização de atendimentos em 2024. Observa-se que todos os percentuais registrados nesse ano apresentaram redução em relação a 2019. Em relação a 2023, apenas uma situação apresentou aumento no percentual de CREAS, três mantiveram-se estáveis e cinco registraram diminuição, com variações limitadas entre 1 e 2 pontos percentuais.
+
+As situações e os perfis com os maiores percentuais de CREAS que realizaram atendimentos foram aquelas relacionadas a crianças e adolescentes - abuso ou violência sexual (95%), violência psicológica (92%) e violência física (90%) - e a mulheres em situações de violência psicológica (91%) e violência física (91%).
+
+```{r}
+paefi_creas= function(df, q, ano, cod_categoria_A, cod_categoria_B){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+  cod_categoria_A <- quo_name(cod_categoria_A)
+  cod_categoria_B <- quo_name(cod_categoria_B)
+
+  categoria <- case_when(
+    !! cod_categoria_A == "0"~"",
+    !! cod_categoria_A == "1"~"Violência Física",
+    !! cod_categoria_A == "2"~"Violência Psicológica",
+    !! cod_categoria_A == "3"~"Abuso ou Violência Sexual",
+    !! cod_categoria_A == "4"~"Exploração sexual",
+    !! cod_categoria_A == "5"~"Negligência ou abandono",
+    !! cod_categoria_A == "6"~"Violência Patrimonial",
+    !! cod_categoria_A == "7"~"Tráfico de pessoas",
+    !! cod_categoria_A == "8"~"Trabalho em condição análoga à escravidão",
+    !! cod_categoria_A == "9"~"Trabalho infantil",
+    !! cod_categoria_A == "10"~"Situação de Rua",
+    !! cod_categoria_A == "11"~"Discriminação em decorrência da orientação sexual de gays, lésbicas ou outras",
+    !! cod_categoria_A == "12"~"Discriminação em decorrência da identidade de gênero de travestis, mulher trans, homem trans ou outras",
+    !! cod_categoria_A == "13"~"Discriminação em decorrência da raça/etnia",
+    !! cod_categoria_A == "14"~"Pessoas com deficiência vítimas de violência/violação de direitos",
+    !! cod_categoria_A == "15"~"Pessoas em situação de imigração (internacional) e/ou refúgio") %>%
+
+    str_c(case_when(
+      !! cod_categoria_B == "1"~"Crianças e Adolescentes",
+      !! cod_categoria_B == "2"~"Mulheres",
+      !! cod_categoria_B == "3"~"Homens",
+      !! cod_categoria_B == "4"~"Pessoas Idosas",
+      !! cod_categoria_B == "0"~"Não atende este tipo de situação"),
+      sep = ifelse(!! cod_categoria_A == "0", ifelse(!! cod_categoria_B == "0", "", "Atendeu "), " - "))
+
+  df %>%
+    select(!! q) %>%
+    group_by(!! q) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    filter(!! q == "Sim" | !! q == 1) %>%
+    mutate("Categoria" = categoria, "Ano" = !! ano)
+}
+```
+
+```{r fig-paefi_creas, fig.cap = "Percentual de CREAS que realizaram atendimentos do PAEFI segundo situações de riscos e perfil atendido, maiores percentuais em 2023 - Brasil, 2019, 2022, 2023 e 2024"}
+# #| fig-height: 4.5
+
+  tabela <- 
+  paefi_creas(creas_2019,q12_1_1,"2019","1","1") %>%
+  bind_rows(paefi_creas(creas_2019,q12_1_2,"2019","1","2")) %>%
+#  bind_rows(paefi_creas(creas_2019,q12_1_4,"2019","1","4")) %>%
+  bind_rows(paefi_creas(creas_2019,q12_2_1,"2019","2","1")) %>%
+  bind_rows(paefi_creas(creas_2019,q12_2_2,"2019","2","2")) %>%
+  bind_rows(paefi_creas(creas_2019,q12_2_4,"2019","2","4")) %>%
+  bind_rows(paefi_creas(creas_2019,q12_3_1,"2019","3","1")) %>%
+  bind_rows(paefi_creas(creas_2019,q12_5_1,"2019","5","1")) %>%
+  bind_rows(paefi_creas(creas_2019,q12_5_4,"2019","5","4")) %>%
+  bind_rows(paefi_creas(creas_2019,q12_6_4,"2019","6","4")) %>%
+#  bind_rows(paefi_creas(creas_2019,q12_8_1,"2019","9","1")) %>%
+#  bind_rows(paefi_creas(creas_2019,q12_9_3,"2019","10","3")) %>%
+#  bind_rows(paefi_creas(creas_2019,q12_12_2,"2019","14","2")) %>%
+#  bind_rows(paefi_creas(creas_2019,q12_12_4,"2019","14","4")) %>%
+
+#  bind_rows(paefi_creas(creas_2022,q16_1_1,"2022","1","1")) %>%
+#  bind_rows(paefi_creas(creas_2022,q16_1_2,"2022","1","2")) %>%
+#  bind_rows(paefi_creas(creas_2022,q16_1_4,"2022","1","4")) %>%
+#  bind_rows(paefi_creas(creas_2022,q16_2_1,"2022","2","1")) %>%
+#  bind_rows(paefi_creas(creas_2022,q16_2_2,"2022","2","2")) %>%
+#  bind_rows(paefi_creas(creas_2022,q16_2_4,"2022","2","4")) %>%
+#  bind_rows(paefi_creas(creas_2022,q16_3_1,"2022","3","1")) %>%
+#  bind_rows(paefi_creas(creas_2022,q16_4_1,"2022","4","1")) %>%
+#  bind_rows(paefi_creas(creas_2022,q16_5_1,"2022","5","1")) %>%
+#  bind_rows(paefi_creas(creas_2022,q16_5_4,"2022","5","4")) %>%
+#  bind_rows(paefi_creas(creas_2022,q16_6_4,"2022","6","4")) %>%
+#  bind_rows(paefi_creas(creas_2022,q16_9_1,"2022","9","1")) %>%
+#  bind_rows(paefi_creas(creas_2022,q16_10_3,"2022","10","3")) %>%
+#  bind_rows(paefi_creas(creas_2022,q16_13_2,"2022","14","2")) %>%
+#  bind_rows(paefi_creas(creas_2022,q16_13_4,"2022","14","4")) %>%
+
+  bind_rows(paefi_creas(creas_2023,q12_1_1,"2023","1","1")) %>%
+  bind_rows(paefi_creas(creas_2023,q12_1_2,"2023","1","2")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_1_3,"2023","1","3")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_1_4,"2023","1","4")) %>%
+  bind_rows(paefi_creas(creas_2023,q12_2_1,"2023","2","1")) %>%
+  bind_rows(paefi_creas(creas_2023,q12_2_2,"2023","2","2")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_2_3,"2023","2","3")) %>%
+  bind_rows(paefi_creas(creas_2023,q12_2_4,"2023","2","4")) %>%
+  bind_rows(paefi_creas(creas_2023,q12_3_1,"2023","3","1")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_3_2,"2023","3","2")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_3_3,"2023","3","3")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_3_4,"2023","3","4")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_4_1,"2023","4","1")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_4_2,"2023","4","2")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_4_3,"2023","4","3")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_4_4,"2023","4","4")) %>%
+  bind_rows(paefi_creas(creas_2023,q12_5_1,"2023","5","1")) %>%
+  bind_rows(paefi_creas(creas_2023,q12_5_4,"2023","5","4")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_6_2,"2023","6","2")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_6_3,"2023","6","3")) %>%
+  bind_rows(paefi_creas(creas_2023,q12_6_4,"2023","6","4")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_7_1,"2023","7","1")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_7_2,"2023","7","2")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_7_3,"2023","7","3")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_7_4,"2023","7","4")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_8_1,"2023","8","1")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_8_2,"2023","8","2")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_8_3,"2023","8","3")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_8_4,"2023","8","4")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_9_1,"2023","9","1")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_10_1,"2023","10","1")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_10_2,"2023","10","2")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_10_3,"2023","10","3")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_10_4,"2023","10","4")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_11_1,"2023","11","1")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_11_2,"2023","11","2")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_11_3,"2023","11","3")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_11_4,"2023","11","4")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_12_1,"2023","12","1")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_12_2,"2023","12","2")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_12_3,"2023","12","3")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_12_4,"2023","12","4")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_13_1,"2023","13","1")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_13_2,"2023","13","2")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_13_3,"2023","13","3")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_13_4,"2023","13","4")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_14_1,"2023","14","1")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_14_2,"2023","14","2")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_14_3,"2023","14","3")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_14_4,"2023","14","4")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_15_1,"2023","15","1")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_15_2,"2023","15","2")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_15_3,"2023","15","3")) %>%
+#  bind_rows(paefi_creas(creas_2023,q12_15_4,"2023","15","4")) %>%
+  
+  
+  bind_rows(paefi_creas(creas_2024,q13_1_1,"2024","1","1")) %>%
+  bind_rows(paefi_creas(creas_2024,q13_1_2,"2024","1","2")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_1_3,"2024","1","3")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_1_4,"2024","1","4")) %>%
+  bind_rows(paefi_creas(creas_2024,q13_2_1,"2024","2","1")) %>%
+  bind_rows(paefi_creas(creas_2024,q13_2_2,"2024","2","2")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_2_3,"2024","2","3")) %>%
+  bind_rows(paefi_creas(creas_2024,q13_2_4,"2024","2","4")) %>%
+  bind_rows(paefi_creas(creas_2024,q13_3_1,"2024","3","1")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_3_2,"2024","3","2")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_3_3,"2024","3","3")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_3_4,"2024","3","4")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_4_1,"2024","4","1")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_4_2,"2024","4","2")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_4_3,"2024","4","3")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_4_4,"2024","4","4")) %>%
+  bind_rows(paefi_creas(creas_2024,q13_5_1,"2024","5","1")) %>%
+  bind_rows(paefi_creas(creas_2024,q13_5_4,"2024","5","4")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_6_2,"2024","6","2")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_6_3,"2024","6","3")) %>%
+  bind_rows(paefi_creas(creas_2024,q13_6_4,"2024","6","4")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_7_1,"2024","7","1")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_7_2,"2024","7","2")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_7_3,"2024","7","3")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_7_4,"2024","7","4")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_8_1,"2024","8","1")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_8_2,"2024","8","2")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_8_3,"2024","8","3")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_8_4,"2024","8","4")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_9_1,"2024","9","1")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_10_1,"2024","10","1")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_10_2,"2024","10","2")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_10_3,"2024","10","3")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_10_4,"2024","10","4")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_11_1,"2024","11","1")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_11_2,"2024","11","2")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_11_3,"2024","11","3")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_11_4,"2024","11","4")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_12_1,"2024","12","1")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_12_2,"2024","12","2")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_12_3,"2024","12","3")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_12_4,"2024","12","4")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_13_1,"2024","13","1")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_13_2,"2024","13","2")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_13_3,"2024","13","3")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_13_4,"2024","13","4")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_14_1,"2024","14","1")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_14_2,"2024","14","2")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_14_3,"2024","14","3")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_14_4,"2024","14","4")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_15_1,"2024","15","1")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_15_2,"2024","15","2")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_15_3,"2024","15","3")) %>%
+#  bind_rows(paefi_creas(creas_2024,q12_15_4,"2024","15","4")) %>%
+
+  ungroup() %>%
+  mutate(Categoria=str_wrap(Categoria,width=51))
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_percent_flip(Categoria, Percentual, Ano, 1)
+
+grafico
+```
+
+A seguir, destacam-se situações de trabalho marcadas por graves violações de direitos. O @fig-paefi2_creas apresenta os percentuais de CREAS que realizaram atendimentos, no âmbito do PAEFI, relacionados a trabalho em condição análoga à escravidão e a trabalho infantil.
+
+Observa-se que todos os percentuais registrados em 2024 apresentaram redução em relação à série histórica analisada neste gráfico. Destaca-se a queda, em relação a 2020 e 2022, para aproximadamente a metade no percentual de CREAS que atenderam mulheres e pessoas idosas em situação de trabalho em condição análoga à escravidão, bem como a redução superior à metade nos atendimentos a famílias de crianças e adolescentes nessa condição.
+
+Merece atenção, ainda, o elevado percentual de CREAS que atenderam famílias de crianças e adolescentes em situação de trabalho infantil, correspondente a 60%. Embora tenha havido redução, principalmente em relação a 2020 e 2022, o patamar observado em 2024 permanece elevado e preocupante, indicando a persistência dessa grave violação de direitos nos territórios.
+
+```{r fig-paefi2_creas, fig.cap = "Percentual de CREAS que realizaram atendimentos do PAEFI em situações de trabalho em condição análoga à escravidão e de trabalho infantil - Brasil, 2020, 2022, 2023 e 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+
+tabela <- 
+  paefi_creas(creas_2020,q16_8_1,"2020","8","1") %>%
+  bind_rows(paefi_creas(creas_2020,q16_8_2,"2020","8","2")) %>%
+  bind_rows(paefi_creas(creas_2020,q16_8_3,"2020","8","3")) %>%
+  bind_rows(paefi_creas(creas_2020,q16_8_4,"2020","8","4")) %>%
+  bind_rows(paefi_creas(creas_2020,q16_9_1,"2020","9","1")) %>%
+
+  bind_rows(paefi_creas(creas_2022,q16_8_1,"2022","8","1")) %>% 
+  bind_rows(paefi_creas(creas_2022,q16_8_2,"2022","8","2")) %>%
+  bind_rows(paefi_creas(creas_2022,q16_8_3,"2022","8","3")) %>%
+  bind_rows(paefi_creas(creas_2022,q16_8_4,"2022","8","4")) %>%
+  bind_rows(paefi_creas(creas_2022,q16_9_1,"2022","9","1")) %>%
+
+  bind_rows(paefi_creas(creas_2023,q12_8_1,"2023","8","1")) %>%
+  bind_rows(paefi_creas(creas_2023,q12_8_2,"2023","8","2")) %>%
+  bind_rows(paefi_creas(creas_2023,q12_8_3,"2023","8","3")) %>%
+  bind_rows(paefi_creas(creas_2023,q12_8_4,"2023","8","4")) %>%
+  bind_rows(paefi_creas(creas_2023,q12_9_1,"2023","9","1")) %>%
+  
+  bind_rows(paefi_creas(creas_2024,q13_8_1,"2024","8","1")) %>%
+  bind_rows(paefi_creas(creas_2024,q13_8_2,"2024","8","2")) %>%
+  bind_rows(paefi_creas(creas_2024,q13_8_3,"2024","8","3")) %>%
+  bind_rows(paefi_creas(creas_2024,q13_8_4,"2024","8","4")) %>%
+  bind_rows(paefi_creas(creas_2024,q13_9_1,"2024","9","1")) %>%
+   
+  ungroup() %>%
+  mutate(Categoria=str_wrap(Categoria,width=45))
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_percent_flip(Categoria, Percentual, Ano, 1)
+
+grafico
+```
+
+```{r fig-paefi3_creas, fig.cap = "Atendimentos realizados pelo PAEFI/CREAS por situações de rua - Brasil  2022", fig.footer = "Fonte: MDS, Censo SUAS.", eval=FALSE}
+
+ tabela <- 
+  paefi_creas(creas_2019,q12_9_1,"2019","10","1") %>%
+  bind_rows(paefi_creas(creas_2019,q12_9_2,"2019","10","2")) %>%
+  bind_rows(paefi_creas(creas_2019,q12_9_3,"2019","10","3")) %>%
+  bind_rows(paefi_creas(creas_2019,q12_9_4,"2019","10","4")) %>%
+  bind_rows(paefi_creas(creas_2019,q12_9_0,"2019","10","0")) %>%
+
+  bind_rows(paefi_creas(creas_2022,q16_10_1,"2022","10","1")) %>%
+  bind_rows(paefi_creas(creas_2022,q16_10_2,"2022","10","2")) %>%
+  bind_rows(paefi_creas(creas_2022,q16_10_3,"2022","10","3")) %>%
+  bind_rows(paefi_creas(creas_2022,q16_10_4,"2022","10","4")) %>%
+  bind_rows(paefi_creas(creas_2022,q16_10_0,"2022","10","0")) %>%
+
+  ungroup() %>%
+  mutate(Categoria=str_wrap(Categoria,width=51))
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_percent_flip(Categoria, Percentual, Ano, 1)
+
+grafico
+```
+
+```{r fig-paefi4_creas, fig.cap = "Atendimentos realizados pelo PAEFI/CREAS por discriminação em decorrência de raça/etnia - Brasil  2022", fig.footer = "Fonte: MDS, Censo SUAS.", eval=FALSE}
+
+ tabela <- 
+  paefi_creas(creas_2019,q12_11_1,"2019","13","1") %>%
+  bind_rows(paefi_creas(creas_2019,q12_11_2,"2019","13","2")) %>%
+  bind_rows(paefi_creas(creas_2019,q12_11_3,"2019","13","3")) %>%
+  bind_rows(paefi_creas(creas_2019,q12_11_4,"2019","13","4")) %>%
+  bind_rows(paefi_creas(creas_2019,q12_11_0,"2019","13","0")) %>%
+
+  bind_rows(paefi_creas(creas_2022,q16_12_1,"2022","13","1")) %>%
+  bind_rows(paefi_creas(creas_2022,q16_12_2,"2022","13","2")) %>%
+  bind_rows(paefi_creas(creas_2022,q16_12_3,"2022","13","3")) %>%
+  bind_rows(paefi_creas(creas_2022,q16_12_4,"2022","13","4")) %>%
+  bind_rows(paefi_creas(creas_2022,q16_12_0,"2022","13","0")) %>%
+
+  ungroup() %>%
+  mutate(Categoria=str_wrap(Categoria,width=51))
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_percent_flip(Categoria, Percentual, Ano, 1)
+
+grafico
+```
+
+```{r fig-paefi5-creas, fig.cap = "Atendimentos realizados pelo PAEFI/CREAS por situações violência/violação de direitos por Pessoas com Deficiência - Brasil  2022", fig.footer = "Fonte: MDS, Censo SUAS.", eval=FALSE}
+
+ tabela <- 
+  paefi_creas(creas_2019,q12_12_1,"2019","14","1") %>%
+  bind_rows(paefi_creas(creas_2019,q12_12_2,"2019","14","2")) %>%
+  bind_rows(paefi_creas(creas_2019,q12_12_3,"2019","14","3")) %>%
+  bind_rows(paefi_creas(creas_2019,q12_12_4,"2019","14","4")) %>%
+  bind_rows(paefi_creas(creas_2019,q12_12_0,"2019","14","0")) %>%
+
+  bind_rows(paefi_creas(creas_2022,q16_13_1,"2022","14","1")) %>%
+  bind_rows(paefi_creas(creas_2022,q16_13_2,"2022","14","2")) %>%
+  bind_rows(paefi_creas(creas_2022,q16_13_3,"2022","14","3")) %>%
+  bind_rows(paefi_creas(creas_2022,q16_13_4,"2022","14","4")) %>%
+  bind_rows(paefi_creas(creas_2022,q16_13_0,"2022","14","0")) %>%
+
+  ungroup() %>%
+  mutate(Categoria=str_wrap(Categoria,width=51))
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_percent_flip(Categoria, Percentual, Ano, 1)
+
+grafico
+```
+
+O @fig-paefi6_creas apresenta os percentuais de CREAS que ofertaram atendimento, pelo PAEFI, a pessoas em situação de imigração internacional e/ou refúgio por perfis. O percentual de oferta manteve-se o mesmo em 2024 em relação ao ano anterior: 27% dos CREAS ofertaram atendimento e 73% não ofertaram.
+
+Observa-se que, após aumentos registrados em 2022, houve quedas em todos os perfis ao longo de 2023, com estabilidade percentual em 2024. A única exceção foi o atendimento de homens em situação de imigração internacional e/ou refúgio, que apresentou redução de 2% em 2024 em relação a 2023.
+
+```{r fig-paefi6_creas, fig.cap = "Percentual de CREAS segundo atendimento e perfil atendido no PAEFI para pessoas em situação de imigração (internacional) e/ou refúgio  - Brasil,  2020, 2022, 2023 e 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+
+ tabela <-
+  paefi_creas(creas_2020,q16_14_1,"2020","0","1") %>%
+  bind_rows(paefi_creas(creas_2020,q16_14_2,"2020","0","2")) %>%
+  bind_rows(paefi_creas(creas_2020,q16_14_3,"2020","0","3")) %>%
+  bind_rows(paefi_creas(creas_2020,q16_14_4,"2020","0","4")) %>%
+  bind_rows(paefi_creas(creas_2020,q16_14_0,"2020","0","0")) %>%
+
+  bind_rows(paefi_creas(creas_2022,q16_14_1,"2022","0","1")) %>% 
+  bind_rows(paefi_creas(creas_2022,q16_14_2,"2022","0","2")) %>%
+  bind_rows(paefi_creas(creas_2022,q16_14_3,"2022","0","3")) %>%
+  bind_rows(paefi_creas(creas_2022,q16_14_4,"2022","0","4")) %>%
+  bind_rows(paefi_creas(creas_2022,q16_14_0,"2022","0","0")) %>%
+
+  bind_rows(paefi_creas(creas_2023,q12_15_1,"2023","0","1")) %>%
+  bind_rows(paefi_creas(creas_2023,q12_15_2,"2023","0","2")) %>%
+  bind_rows(paefi_creas(creas_2023,q12_15_3,"2023","0","3")) %>%
+  bind_rows(paefi_creas(creas_2023,q12_15_4,"2023","0","4")) %>%
+  bind_rows(paefi_creas(creas_2023,q12_15_0,"2023","0","0")) %>%
+  
+  bind_rows(paefi_creas(creas_2024,q13_15_1,"2024","0","1")) %>%
+  bind_rows(paefi_creas(creas_2024,q13_15_2,"2024","0","2")) %>%
+  bind_rows(paefi_creas(creas_2024,q13_15_3,"2024","0","3")) %>%
+  bind_rows(paefi_creas(creas_2024,q13_15_4,"2024","0","4")) %>%
+  bind_rows(paefi_creas(creas_2024,q13_15_0,"2024","0","0")) %>%
+  
+  ungroup() %>%
+  mutate(Categoria=str_wrap(Categoria,width=51))
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_percent_flip(Categoria, Percentual, Ano, 1)
+
+grafico
+```
+
+O @fig-creas-tradicionais apresenta os percentuais de CREAS que ofertaram atendimento a Povos e Comunidades Tradicionais em 2024. Os povos indígenas constituem o grupo com maior percentual de CREAS que realizaram atendimento (17%), resultado influenciado principalmente pelas unidades das regiões Norte (35% dos CREAS), Sul (35%) e Centro-Oeste (31%).
+
+Em seguida, destacam-se as comunidades quilombolas, com maior participação dos CREAS da região Nordeste, onde 25% das unidades informaram atendimento a esse público.
+
+Ressalta-se ainda o elevado percentual de CREAS da Região Norte que atenderam comunidades ribeirinhas (50%) e comunidades extrativistas (20%).
+
+```{r fig-creas-tradicionais, fig.cap = "Percentual de CREAS segundo realização de atendimento de povos e comunidades tradicionais - Brasil e Grandes Regiões, 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+#| fig-height: 8
+
+tabela <- 
+  f_selecao_regiao_grupo_com_na (creas_2024, q42_1, "Sim", Região, "Povos Indígenas") %>%
+  bind_rows(f_selecao_regiao_grupo_com_na(creas_2024, q42_2, "Sim", Região, "Comunidade Quilombola")) %>%
+  bind_rows(f_selecao_regiao_grupo_com_na(creas_2024, q42_4, "Sim", Região, "Povos Ciganos")) %>%
+  bind_rows(f_selecao_regiao_grupo_com_na(creas_2024, q42_3, "Sim", Região, "Comunidade Ribeirinha")) %>%
+  bind_rows(f_selecao_regiao_grupo_com_na(creas_2024, q42_5, "Sim", Região, "Povos de Matriz Africana e de terreiro")) %>%
+  bind_rows(f_selecao_regiao_grupo_com_na(creas_2024, q42_6, "Sim", Região, "Comunidades Extrativistas")) %>%
+  bind_rows(f_selecao_regiao_grupo_com_na(creas_2024, q42_99, "Sim", Região, "Outros povos e comunidades tradicionais")) %>%
+#  bind_rows(f_selecao_regiao_grupo_com_na(creas_2024, q42_0, "Sim", Região, "Não atendeu")) %>%
+
+  mutate(Grupo=str_wrap(Grupo,width=38))
+
+ordenado<-tabela %>%
+  filter(Região == "Brasil") %>%
+  arrange(Percentual) %>%
+  pull(Grupo)
+
+grafico<-tabela %>%
+  mutate(Grupo = factor(Grupo, levels = rev(ordenado))) %>%
+  f_grafico_col_percent_flip(fct_rev(Região), Percentual, Grupo, 3)
+
+grafico
+```
+
+```{r fig-paefi7_creas, fig.cap = "Atendimentos realizados pelo PAEFI/CREAS em decorrência de discriminação em decorrência da orientação sexual e/ou da identidade de gênero - Brasil  2022", fig.footer = "Fonte: MDS, Censo SUAS.", eval=FALSE}
+
+paefi7_creas= function(df, q, ano, cod_categoria){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+  cod_categoria <- quo_name(cod_categoria)
+
+#2022
+  categoria <- case_when(!! cod_categoria == "1"~"Discriminação em decorrência da orientação sexual e/ou da identidade de gênero - Criança e Adolescente",
+                         !! cod_categoria == "2"~"Discriminação em decorrência da orientação sexual e/ou da identidade de gênero - Mulheres adultas",
+                         !! cod_categoria == "3"~"Discriminação em decorrência da orientação sexual e/ou da identidade de gênero - Homens adultos",
+                         !! cod_categoria == "4"~"Discriminação em decorrência da orientação sexual e/ou da identidade de gênero - Pessoas Idosas",
+                         !! cod_categoria == "5"~"Discriminação em decorrência da orientação sexual e/ou da identidade de gênero - não atende esse tipo de situação")
+
+
+  df %>%
+    select(!! q) %>%
+    group_by(!! q) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    filter(!! q == "Sim" | !! q == 1) %>%
+    mutate("Categoria" = categoria, "Ano" = !! ano)
+}
+
+ tabela <- paefi7_creas (creas_2022,q16_11_1,"2022","1") %>%
+  bind_rows(paefi7_creas(creas_2022,q16_11_2,"2022","2")) %>%
+  bind_rows(paefi7_creas(creas_2022,q16_11_3,"2022","3")) %>%
+  bind_rows(paefi7_creas(creas_2022,q16_11_4,"2022","4")) %>%
+  bind_rows(paefi7_creas(creas_2022,q16_11_0,"2022","5")) %>%
+
+
+  bind_rows(paefi7_creas(creas_2019,q12_10_1,"2019","1")) %>%
+  bind_rows(paefi7_creas(creas_2019,q12_10_2,"2019","2")) %>%
+  bind_rows(paefi7_creas(creas_2019,q12_10_3,"2019","3")) %>%
+  bind_rows(paefi7_creas(creas_2019,q12_10_4,"2019","4")) %>%
+  bind_rows(paefi7_creas(creas_2019,q12_10_0,"2019","5")) %>%
+
+
+
+  ungroup() %>%
+  mutate(Categoria=str_wrap(Categoria,width=51))
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_percent_flip(Categoria, Percentual, Ano, 1)
+
+grafico
+```
+
+### Serviço de Proteção Social a Adolescentes em Cumprimento de Medida Socioeducativa de Liberdade Assistida (LA) e de Prestação de Serviços à Comunidade (PSC)
+
+O Serviço de LA e de PSC, conforme definido na Tipificação Nacional de Serviços Socioassistenciais, "tem por finalidade prover atenção socioassistencial e acompanhamento a adolescentes e jovens em cumprimento de medidas socioeducativas em meio aberto, determinadas judicialmente". Além disso, o serviço "deve contribuir para o acesso a direitos e para a resignificação de valores na vida pessoal e social dos adolescentes e jovens. Para a oferta do serviço, faz-se necessário a observância da responsabilização face ao ato infracional praticado, cujos direitos e obrigações devem ser assegurados de acordo com as legislações e normativas específicas para o cumprimento da medida".
+
+Desde 2019, observa-se no @fig-CREAS-MSE relativa estabilidade no percentual de CREAS que realizam o Serviço de LA e de PSC, mantendo-se entre 88% e 89%.
+
+```{r fig-CREAS-MSE, fig.cap = "Percentual de CREAS que realizam o Serviço de Proteção Social a Adolescentes em cumprimento de Medida Socioeducativa de Liberdade Assistida (LA) e de Prestação de Serviços à Comunidade (PSC) - Brasil, 2017 a 2024", fig.footer = "Fonte: MDS, Censo SUAS"}
+
+grafico <-
+  f_sim(creas_2017, q20, "2017") %>%
+  bind_rows(f_sim(creas_2018, q16, "2018")) %>%
+  bind_rows(f_sim(creas_2019, q15, "2019")) %>%
+  bind_rows(f_sim(creas_2020, q20, "2020")) %>%
+  bind_rows(f_sim(creas_2021, q20, "2021")) %>%
+  bind_rows(f_sim(creas_2022, q20, "2022")) %>%
+  bind_rows(f_sim(creas_2023, q13, "2023")) %>%
+  bind_rows(f_sim(creas_2024, q14, "2024")) %>%
+  
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+### Serviço de Proteção Social Especial para Pessoas com Deficiência, Idosas e suas Famílias
+
+O Serviço de Proteção Social Especial para Pessoas com Deficiência, Idosas e suas Famílias é definido na Tipificação Nacional de Serviços Socioassistenciais como sendo o "serviço para a oferta de atendimento especializado a famílias com pessoas com deficiência e idosos com algum grau de dependência, que tiveram suas limitações agravadas por violações de direitos, tais como: exploração da imagem, isolamento, confinamento, atitudes discriminatórias e preconceituosas no seio da família, falta de cuidados adequados por parte do cuidador, alto grau de estresse do cuidador, desvalorização da potencialidade/capacidade da pessoa, dentre outras que agravam a dependência e comprometem o desenvolvimento da autonomia".
+
+Observa-se no @fig-creas-pse-domicilio que, embora tenha havido redução, ao longo da série histórica, no percentual de CREAS que ofertam Serviço de Proteção Social Especial para Pessoas com Deficiência, Idosas e suas Famílias, esse percentual manteve-se estável em relação a 2023. Tal estabilidade é observada tanto entre os CREAS que ofertam o serviço com equipe específica quanto entre aqueles que o realizam sem equipe específica.
+
+```{r fig-creas-pse-domicilio, fig.cap = "Percentual de CREAS segundo oferta do Serviço de Proteção Social Especial para Pessoas com Deficiência, Idosas e suas Famílias, 2018 a 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+# #| fig-height: 4.5
+
+creas_pse = function(df, q, ano){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+
+  df %>%
+    select("Grupo" = !! q) %>%
+    mutate(Grupo = case_when(
+      Grupo == "Sim, com equipe específica para o serviço"~"Oferta com equipe específica para o serviço",
+      Grupo == "Sim, sem equipe específica para o serviço"~"Oferta sem equipe específica para o serviço",
+      Grupo == "Não realiza com a equipe deste CREAS, mas no município existe o Serviço" |
+      Grupo == "Não realiza, nem possui o Serviço no município" ~"Não realiza",
+      TRUE ~ Grupo)) %>%
+    filter(!is.na(Grupo)) %>%
+    group_by(Grupo) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    mutate("Ano" = !! ano)
+}
+
+tabela <- 
+  creas_pse(creas_2018,q35,"2018") %>%
+  bind_rows(creas_pse(creas_2019, q33, "2019")) %>%
+  bind_rows(creas_pse(creas_2020, q38, "2020")) %>%
+  bind_rows(creas_pse(creas_2021, q38, "2021")) %>%
+  bind_rows(creas_pse(creas_2022, q38, "2022")) %>%
+  bind_rows(creas_pse(creas_2023, q30, "2023")) %>%
+  bind_rows(creas_pse(creas_2024, q31, "2024"))
+
+  ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Grupo)
+
+grafico<-tabela %>%
+  mutate(Grupo = factor(Grupo, levels = ordenado)) %>%
+  f_grafico_col_stack_percent(Ano, Percentual, Grupo, 3)
+
+grafico
+```
+
+```{r fig-CREAS-PSE-Domicilio, fig.cap = "Percentual de CREAS que realizam Serviço de proteção social Especial para Pessoas com Deficiência, Idosas e suas Famílias, 2016 a 2022", eval=FALSE}
+
+grafico <- f_sim(creas_2016, q38, "2016") %>%
+  bind_rows(f_sim(creas_2017, q43, "2017")) %>%
+#  bind_rows(f_sim(creas_2018, q35, "2018")) %>%
+  #bind_rows(f_sim(creas_2019, q33, "2019")) %>%
+  #bind_rows(f_sim(creas_2020, q38, "2020")) %>%
+  #bind_rows(f_sim(creas_2021, q39, "2021")) %>%
+  #bind_rows(f_sim(creas_2022, q38, "2022")) %>%
+
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+### Serviço Especializado em Abordagem Social
+
+O Serviço Especializado em Abordagem Social consiste na identificação, por equipes de educadores sociais, de pessoas e famílias em situação de risco pessoal nos ambientes públicos. São considerados situações de risco: trabalho infantil, situação de rua, uso prejudicial de drogas, exploração sexual de crianças e adolescentes, dentre outras. A abordagem é realizada em espaços como praças, feiras, locais de intensa circulação de pessoas e existência de comércio, ruas, prédios abandonados e outros. Conforme a Tipificação Nacional de Serviços Socioassistenciais, este serviço "deve buscar a resolução de necessidades imediatas e promover a inserção na rede de serviços socioassistenciais e das demais políticas públicas na perspectiva da garantia dos direitos.
+
+Em 2024, a maioria dos CREAS (57%) realizou o Serviço Especializado em Abordagem Social, sendo que 43% o ofertaram sem equipe exclusiva e 14% com equipe exclusiva para Abordagem Social. Conforme apresentado no @fig-CREAS-abordagem-social, os percentuais mantiveram-se relativamente estáveis ao longo da série histórica, com destaque para a redução de 3% no percentual de CREAS que realizam o serviço em 2024 em relação a 2023.
+
+```{r fig-CREAS-abordagem-social, fig.cap = "Percentual de CREAS que realizam o Serviço Especializado em Abordagem Social - Brasil, 2019 a 2024", fig.footer = "Fonte: MDS, Censo SUAS"}
+
+creas_psee  = function(df, q, ano){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+
+  df %>%
+    select("Nível" = !! q) %>%
+    mutate(Nível = case_when(
+      Nível == "Sim, com equipe exclusiva para Abordagem"~"Realiza com equipe exclusiva para Abordagem",
+      Nível == "Sim, sem equipe exclusiva para Abordagem"~"Realiza sem equipe exclusiva para Abordagem",
+      Nível == "Não realiza com a equipe deste CREAS, mas no município existe o Serviço referenciado a este CREAS"~"Não realiza com a equipe do CREAS, mas no município existe o Serviço referenciado ao CREAS",
+      Nível == "Não realiza, nem possui o Serviço referenciado a este CREAS"~"Não realiza, nem possui o Serviço referenciado ao CREAS",
+     TRUE ~ Nível)) %>%
+    filter(!is.na(Nível)) %>%
+    mutate(Nível = factor(Nível, levels = c(
+      "Realiza com equipe exclusiva para Abordagem",
+      "Realiza sem equipe exclusiva para Abordagem",
+      "Não realiza com a equipe do CREAS, mas no município existe o Serviço referenciado ao CREAS",
+      "Não realiza, nem possui o Serviço referenciado ao CREAS"))) %>%
+
+    group_by(Nível) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    mutate("Categoria" = !! ano)
+}
+
+grafico <- 
+#  creas_psee(creas_2018, q29, "2018") %>% # Em 2018 o formato dos dados era outro, precisaria ajustar
+  creas_psee(creas_2019, q27, "2019") %>%
+  bind_rows(creas_psee(creas_2020, q30, "2020")) %>%
+  bind_rows(creas_psee(creas_2021, q30, "2021")) %>%
+  bind_rows(creas_psee(creas_2022, q30, "2022")) %>%
+  bind_rows(creas_psee(creas_2023, q22, "2023")) %>%
+  bind_rows(creas_psee(creas_2024, q23, "2024")) %>%
+
+  f_grafico_col_stack_percent(Categoria, Percentual, Nível, 4)
+
+grafico
+```
+
+## Serviços da Proteção Social Especial - Alta Complexidade
+
+Os Serviços de Proteção Social Especial de Alta Complexidade destinam-se a famílias e/ou indivíduos afastados temporariamente do núcleo familiar e/ou comunitário de origem. Estes serviços são organizados em diferentes regulamentações, modalidades e públicos.
+
+### Serviço de Acolhimento em Família Acolhedora
+
+O Serviço de Acolhimento em Família Acolhedora é tipificado como o serviço que "organiza o acolhimento de crianças e adolescentes afastados da família por medida de proteção, em residência de famílias acolhedoras cadastradas. É previsto até que seja possível o retorno à família de origem ou, na sua impossibilidade, o encaminhamento para adoção. O serviço é o responsável por selecionar, capacitar, cadastrar e acompanhar as famílias acolhedoras, bem como realizar o acompanhamento da criança e/ou do adolescente acolhido e sua família de origem."
+
+O @fig-fam_acolhedora mostra um crescimento contínuo do percentual de municípios com unidades executoras do Serviço de Acolhimento em Família Acolhedora, que alcançou 11% dos municípios brasileiros em 2024. Destaca-se a região Sul, onde esse percentual chegou a 24%.
+
+```{r fig-fam_acolhedora, fig.cap = "Percentual de Municípios com unidades municipais executoras do Serviço de Acolhimento de Família Acolhedora - Brasil, 2017 a 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+# #| fig-height: 6.5
+
+grafico <- 
+  f_percentual_municipios_regiao_ano(famacol_2017, IBGE, "2017") %>%
+#  bind_rows(f_percentual_municipios_regiao_ano(famacol_2018, IBGE, "2018")) %>%
+#  bind_rows(f_percentual_municipios_regiao_ano(famacol_2019, IBGE, "2019")) %>%
+  bind_rows(f_percentual_municipios_regiao_ano(famacol_2020, codigo_ibge, "2020")) %>%
+#  bind_rows(f_percentual_municipios_regiao_ano(famacol_2021, codigo_ibge, "2021")) %>%
+#  bind_rows(f_percentual_municipios_regiao_ano(famacol_2022, IBGE7, "2022")) %>%
+  bind_rows(f_percentual_municipios_regiao_ano(famacol_2023, IBGE, "2023")) %>%
+  bind_rows(f_percentual_municipios_regiao_ano(famacol_2024, IBGE, "2024")) %>%
+  
+  f_grafico_col_group_percent(Região, Percentual, Ano, 1)
+
+grafico
+```
+
+<!--avaliar se da tenpo de inserir estas questões-->
+
+.
+
+```{r fig-fam-guardia, fig.cap = "O município possui programa de apoio à família guardiã na família extensa (guarda subsidiada)", fig.footer = "Fonte: MDS, Censo SUAS."}
+
+#GM 2017:q.28.0 / 2018:q_30_99 / 2019: q_30_99 / 2020: não possui / 2021 e 2022: q37 / 2023: q37 
+
+
+```
+
+```{r fig-munic-calamidade, fig.cap = "Percentual de Municípios que entraram situação de emergencias e calamidades públicas", fig.footer = "Fonte: MDS, Censo SUAS."}
+
+#Form Gestão Municipal
+#Percentual de municípios que tiveram alojamentos provisórios para pessoas atingidas por situações de emergência e/ou calamidade pública no ano anterior
+
+# 2017: q66 / 2018: q34 / 2019: q32 / 2020: q38 / 2021: q38 / 2022: q38 / 2022: q38
+```
+
+```{r fig-uf-calamidade, fig.cap = "Ações desenvolvidas pelos estados para situação de calamidades públicas", fig.footer = "Fonte: MDS, Censo SUAS."}
+
+#Form Gestão Municipal
+#Percentual de municípios que tiveram alojamentos provisórios para pessoas atingidas por situações de emergência e/ou calamidade pública no ano anterior
+
+# 2022: q14_1 , q14_2 , q14_3, q14_4, q14_5, q14_6, q14_7, q14_8, q14_9, q14_10, q14_99, q14_0, q14_99_1
+```
+
+```{r fig-munic-migrantes, fig.cap = "Percentual de Municípios em relação a apoio a migrantes e refugiados", fig.footer = "Fonte: MDS, Censo SUAS."}
+
+#Form Gestão Municipal
+#Em 2021, a Assistência Social do município ofertou programa(s)/serviço(s) para o apoio e proteção a pessoas e famílias imigrantes/refugiados?
+
+# 2017: q66 / 2018: q34 / 2019: q32 / 2020: q38 / 2021: q38 / 2022: q38
+```
+
+## Benefícios Eventuais
+
+Os [Benefícios Eventuais](https://www.mds.gov.br/webarquivos/publicacao/assistencia_social/Cadernos/SNAS_Cartilha_Par%C3%A2metros_Atua%C3%A7%C3%A3o_SUAS.pdf) constituem uma modalidade de proteção social de caráter temporário, destinada à prevenção e ao enfrentamento de situações transitórias de vulnerabilidade social decorrentes ou agravadas por nascimento, morte, vulnerabilidade temporária ou calamidade pública. Com o objetivo de atualizar as diretrizes para sua oferta, o Conselho Nacional de Assistência Social (CNAS), após amplo processo de debate e consulta pública, publicou a Resolução CNAS/MDS nº 212, de outubro de 2025.
+
+Cabe destacar que os Benefícios Eventuais configuram um direito socioassistencial, distinguindo-se, portanto, de ações de caráter assistencialista ou de doações. Sua regulamentação, incluindo as formas, os critérios e os procedimentos para concessão, deve ser definida em âmbito local pelo respectivo Conselho de Assistência Social.
+
+Conforme apresentado na @fig-be-munic, observa-se que, em 2024, houve redução de 2 pontos percentuais na proporção de municípios que concederam o benefício por situação de calamidade pública e de 1 ponto percentual na concessão do benefício por situação de natalidade. Em contrapartida, os benefícios concedidos por vulnerabilidade temporária e por morte permaneceram praticamente estáveis desde 2022.
+
+```{r fig-be-munic, fig.cap = "Percentual de Municípios que concedem Benefícios Eventuais, segundo situação de vulnerabilidade - Brasil, 2012, 2017, 2022, 2023 e 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+
+beneficios_eventuais = function(df, q, ano, cod_categoria){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+  cod_categoria <- quo_name(cod_categoria)
+
+  categoria <- case_when(
+    !! cod_categoria == "1"~"Situação de Morte",
+    !! cod_categoria == "2"~"Situação de Natalidade",
+    !! cod_categoria == "3"~"Situação de Calamidade Pública",
+    !! cod_categoria == "4"~"Situação de Vulnerabilidade Temporária")
+
+  df %>%
+    select(!! q) %>%
+    group_by(!! q) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    filter(!! q == "Sim" | !! q == 1) %>%
+    select(!(!! q)) %>%
+    mutate("Categoria" = categoria, "Ano" = !! ano)
+}
+
+ tabela <- 
+  beneficios_eventuais(gm_2012,q71_1,"2012","1") %>%
+  bind_rows(beneficios_eventuais(gm_2012,q71_2,"2012","2")) %>%
+  bind_rows(beneficios_eventuais(gm_2012,q71_3,"2012","3")) %>%
+  bind_rows(beneficios_eventuais(gm_2012,q71_4,"2012","4")) %>%
+
+  bind_rows(beneficios_eventuais(gm_2017,q80.1.1,"2017","1")) %>%
+  bind_rows(beneficios_eventuais(gm_2017,q80.2.1,"2017","2")) %>%
+  bind_rows(beneficios_eventuais(gm_2017,q80.3.1,"2017","3")) %>%
+  bind_rows(beneficios_eventuais(gm_2017,q80.4.1,"2017","4")) %>%
+
+  bind_rows(beneficios_eventuais(gm_2022,q56_1_1,"2022","1")) %>%
+  bind_rows(beneficios_eventuais(gm_2022,q56_2_1,"2022","2")) %>%
+  bind_rows(beneficios_eventuais(gm_2022,q56_3_1,"2022","3")) %>%
+  bind_rows(beneficios_eventuais(gm_2022,q56_4_1,"2022","4")) %>%
+
+  bind_rows(beneficios_eventuais(gm_2023,q60_1,"2023","1")) %>%
+  bind_rows(beneficios_eventuais(gm_2023,q60_2,"2023","2")) %>%
+  bind_rows(beneficios_eventuais(gm_2023,q60_3,"2023","3")) %>%
+  bind_rows(beneficios_eventuais(gm_2023,q60_4,"2023","4")) %>%
+   
+  bind_rows(beneficios_eventuais(gm_2024,q67_1,"2024","1")) %>%
+  bind_rows(beneficios_eventuais(gm_2024,q67_2,"2024","2")) %>%
+  bind_rows(beneficios_eventuais(gm_2024,q67_3,"2024","3")) %>%
+  bind_rows(beneficios_eventuais(gm_2024,q67_4,"2024","4")) %>%
+ 
+
+  ungroup()
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_percent_flip(Categoria, Percentual, Ano, 1)
+
+grafico
+```
+
+Quanto aos locais de concessão dos Benefícios Eventuais nos municípios (@fig-be-local), verifica-se redução da concessão realizada exclusivamente na sede do órgão gestor, acompanhada de aumento da concessão nas unidades da rede socioassistencial ou em ambos os locais.
+
+```{r fig-be-local, fig.cap = "Percentual dos locais onde os benefícios são concedidos nos Municípios que concedem Benefícios Eventuais, segundo situação de vulnerabilidade - Brasil, 2013, 2018, 2022, 2023 e 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+
+w_grupo <- 36
+
+f_local = function(df, q, ano, cod_categoria){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+  cod_categoria <- quo_name(cod_categoria)
+
+  categoria <- case_when(
+    !! cod_categoria == "1"~"Situação de Morte",
+    !! cod_categoria == "2"~"Situação de Natalidade",
+    !! cod_categoria == "3"~"Situação de Calamidade Pública",
+    !! cod_categoria == "4"~"Situação de Vulnerabilidade Temporária")
+
+  df %>%
+    select("Grupo" = !! q) %>%
+    filter(!is.na(Grupo)) %>%
+    filter(Grupo != "Não concedido no município") %>%
+    group_by(Grupo) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    mutate(Grupo = case_when(
+      Grupo=="Em unidades da rede socioassistenciais"~"Em unidades da rede socioassistencial",
+      TRUE ~ Grupo)) %>%
+    mutate(Grupo=str_wrap(Grupo, width=w_grupo)) %>%
+    mutate(Grupo = factor(Grupo, levels = str_wrap(c(
+      "Na sede do órgão gestor",
+      "Em unidades da rede socioassistencial",
+      "Em ambas"),
+      width=w_grupo))) %>%
+    mutate("Categoria" = categoria, "Ano" = !! ano)
+}
+
+tabela <- 
+  f_local(gm_2013,q76a_4,"2013","1") %>%
+  bind_rows(f_local(gm_2013,q76b_4,"2013","2")) %>%
+  bind_rows(f_local(gm_2013,q76c_4,"2013","3")) %>%
+  bind_rows(f_local(gm_2013,q76d_4,"2013","4")) %>%
+
+#  bind_rows(f_local(gm_2017,q80.1.4,"2017","1")) %>%
+#  bind_rows(f_local(gm_2017,q80.2.4,"2017","2")) %>%
+#  bind_rows(f_local(gm_2017,q80.3.4,"2017","3")) %>%
+#  bind_rows(f_local(gm_2017,q80.4.4,"2017","4")) %>%
+
+  bind_rows(f_local(gm_2018,q_43_4,"2018","1")) %>%
+  bind_rows(f_local(gm_2018,q_43_8,"2018","2")) %>%
+  bind_rows(f_local(gm_2018,q_43_12,"2018","3")) %>%
+  bind_rows(f_local(gm_2018,q_43_16,"2018","4")) %>%
+
+  bind_rows(f_local(gm_2022,q56_1_3,"2022","1")) %>%
+  bind_rows(f_local(gm_2022,q56_2_3,"2022","2")) %>%
+  bind_rows(f_local(gm_2022,q56_3_3,"2022","3")) %>%
+  bind_rows(f_local(gm_2022,q56_4_3,"2022","4")) %>%
+
+  bind_rows(f_local(gm_2023,q60_1_1,"2023","1")) %>%
+  bind_rows(f_local(gm_2023,q60_2_1,"2023","2")) %>%
+  bind_rows(f_local(gm_2023,q60_3_1,"2023","3")) %>%
+  bind_rows(f_local(gm_2023,q60_4_1,"2023","4")) %>%
+  
+  bind_rows(f_local(gm_2024,q67_1_1,"2024","1")) %>%
+  bind_rows(f_local(gm_2024,q67_2_1,"2024","2")) %>%
+  bind_rows(f_local(gm_2024,q67_3_1,"2024","3")) %>%
+  bind_rows(f_local(gm_2024,q67_4_1,"2024","4")) %>%
+
+  mutate(Categoria = factor(Categoria, levels = c(
+    "Situação de Natalidade",
+    "Situação de Calamidade Pública",
+    "Situação de Morte",
+    "Situação de Vulnerabilidade Temporária")))
+
+grafico<-tabela %>%
+  f_grafico_col_stack_percent_flip_2_x_groups(Categoria, Ano, Percentual, Grupo, 1)
+
+grafico
+```
+
+<!-- ## Considerações Finais -->
+
+<!-- O Censo SUAS 2022 sinaliza que ações como visitas domiciliares, encaminhamento para inserção/atualização e acolhida particularizada são as principais ações realizadas pelos PAIF sendo a primeira em 100% das unidades de serviços. O atendimento em comunidades tradicionais se destaca com especificidades regionais. Dois públicos são predominantes, para regiões Nordeste, Sudeste e Sul são as comunidades quilombolas e para as regiões Norte e Centro Oeste os públicos de comunidades ribeirinhas são proporcionalmente mais presentes nos atendimentos dos PAIF nos CRAS. -->
+
+<!-- Em relação a oferta de SCFV, os dados mostram que 82% dos CRAS ofertam diretamente este serviço. Dado que cresceu em relação aos dois últimos anos do censo, entretanto comparado a partir de 2014, teve redução de 7 pontos percentuais. Já o Serviço de Proteção Social Básica no Domicílio, é um dado que decresceu ao longo dos últimos 4 anos. O último Censo SUAS sinaliza que 27% dos CRAS ofertam este serviço em domicílio. -->
+
+<!-- Na Proteção Social Especial através do PAEFI, destaca-se que violência contra criança e adolescentes e contra mulher são as demandas mais presentes no âmbito do PAEFI. Em relação a violações, o trabalho infantil é identificado em 68% dos atendimentos dos CREAS. No aspecto migratório, essa demanda aumento nos últimos anos, sobretudo no perfil de pessoas adultas (homens e mulheres). -->
+
+<!-- Em relação ao atendimento de povos e comunidades tradicionais netas unidades, destaca-se que os dados variam conforme região, sendo hegemonicamente mais presente os públicos de Comunidades Quilombolas, Povos Indígenas e Ribeirinhos. A oferta de Serviços de MSE em meio aberto pelos CREAS cresceu nos últimos anos 8 pontos percentuais. Já o Serviço PSE para Pessoas com deficiência e idosas diminuiu nos últimos 4 anos, chegando em 2022 com 31% dos municípios que não é realizado nem pelo CREAS, nem em nenhuma outra unidade no município. O Serviços de abordagem social também reduz nos últimos 4 anos, chegando a 31% dos municípios que não realiza no CREAS e não possui em nenhumas outras unidades do município. -->
+
+<!-- No que se refere a Proteção Social Especial de Alta Complexidade, destaca-se aumento nos municípios que informam ofertar o serviço de família acolhedora, atualmente 54,3% dos municípios informam realizar esta oferta, dado que cresceu 27 pontos percentuais de 2017 a 2022. -->
+
+<!-- No que se refere a oferta de Benefícios Eventuais, dados de 2022 apontam que a maior concessão nos municípios é para as situações de vulnerabilidade temporária e de morte (98% dos municípios). Sobre o local da oferta eles variam, sendo que na oferta por situação de morte a maior proporção é no órgão gestor da política de Assistência Social, com 40% dos municípios que ofertam. Benefícios eventuais em situação de vulnerabilidade temporária e natalidade está mais presente na rede socioassistencial, com 37% e 42% respectivamente. 34% dos municípios informam ofertar benefícios em situação de calamidade pública pelo órgão gestor, e este mesmo percentual (34%) de municípios informa ofertar em unidades da rede socioassistencial. -->

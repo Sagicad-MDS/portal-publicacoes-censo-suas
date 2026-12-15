@@ -1,0 +1,1546 @@
+```{r}
+source("_setup.R")
+source("_funcoes.R")
+source("_municipios.R")
+source("_cmun.R")
+source("_cest.R")
+```
+
+# Participação e Controle Social no SUAS
+
+A participação social é uma das diretrizes estabelecidas pela Constituição Federal de 1988 para a organização das ações da Assistência Social. Nesse sentido, a [Lei Orgânica da Assistência Social (LOAS)](http://www.planalto.gov.br/ccivil_03/Leis/L8742compilado.htm), que dispõe sobre a sua organização, instituiu em seu artigo 16 os Conselhos de Assistência Social em âmbito nacional, estadual e municipal como instâncias de deliberação colegiada do SUAS, cuja composição deve ser paritária entre governo e sociedade civil.
+
+Os Conselhos integram o Sistema Único de Assistência Social (SUAS), juntamente com o governo e as entidades e organizações de assistência social. A [Resolução do Conselho Nacional de Assistência Social (CNAS) nº 100/2023](https://aplicacoes.mds.gov.br/snas/regulacao/visualizar.php?codigo=6470) estabelece a definição dos Conselhos de Assistência Social, suas competências, criação, estrutura e organização. Esta resolução também trata do desempenho das conselheiras e conselheiros, bem como sua função de interesse público.
+
+Outra resolução importante para organização do controle social no SUAS é a [Resolução CNAS/MDS nº 99/2023](https://www.gov.br/participamaisbrasil/blob/baixar/26373), que caracteriza os usuários, seus direitos e participação na Política de Assistência Social.
+
+Este capítulo apresenta os resultados apurados pelo Censo SUAS para os Conselhos Municipais e Estaduais de Assistência Social, considerando as dimensões de estrutura administrativa, dinâmica de funcionamento e composição.
+
+<!-- No que se refere aos dados do Censo SUAS, o @fig-qtd-ceas destaca os Conselhos Estaduais de Assistência Social. Observa-se que 100% dos conselhos responderam ao formulário do Censo SUAS. -->
+
+Em 2024, assim como em anos anteriores, todos os Conselhos Estaduais de Assistência Social (dos 26 Estados) responderam ao formulário do Censo SUAS.
+
+```{r fig-qtd-ceas, fig.cap = "Quantidade de Conselhos Estaduais de Assistência Social", eval=FALSE}
+
+grafico <- f_quantitativo_regiao_ano (cest_2012, IBGE, "2012") %>%
+#  bind_rows(f_quantitativo_regiao_ano(cest_2022, IBGE, "2013")) %>%
+#  bind_rows(f_quantitativo_regiao_ano(cest_2022, IBGE, "2014")) %>%
+#  bind_rows(f_quantitativo_regiao_ano(cest_2022, IBGE, "2015")) %>%
+#  bind_rows(f_quantitativo_regiao_ano(cest_2022, IBGE, "2016")) %>%
+  bind_rows(f_quantitativo_regiao_ano(cest_2022, IBGE, "2017")) %>%
+#  bind_rows(f_quantitativo_regiao_ano(cest_2022, IBGE, "2018")) %>%
+#  bind_rows(f_quantitativo_regiao_ano(cest_2022, IBGE, "2019")) %>%
+#  bind_rows(f_quantitativo_regiao_ano(cest_2022, IBGE, "2020")) %>%
+#  bind_rows(f_quantitativo_regiao_ano(cest_2022, IBGE, "2021")) %>%
+  bind_rows(f_quantitativo_regiao_ano(cest_2022, IBGE, "2022")) %>%
+  bind_rows(f_quantitativo_regiao_ano(cest_2023, IBGE, "2023")) %>%
+  bind_rows(f_quantitativo_regiao_ano(cest_2024, IBGE, "2024")) %>%
+   
+  f_grafico_col_group_numero(Região, n, Ano, 1)
+
+grafico
+```
+
+Conforme apresentado no @fig-qtd-cmas, o percentual de municípios que responderam ao Censo SUAS com informações sobre os Conselhos Municipais de Assistência Social (CMAS) apresentou redução em 2024. O percentual de municípios que declararam possuir Conselho Municipal passou de 95%, em 2023, para 89% em 2024, sendo observada queda e, todas as regiões do país. Esse resultado merece atenção, uma vez que os Conselhos constituem instâncias fundamentais de participação e controle social no âmbito do SUAS.
+
+```{r fig-qtd-cmas, fig.cap = "Percentual de Municípios que informaram possuir Conselho Municipal de Assistência Social - Brasil, 2013, 2018, 2022, 2023 e 2024"}
+
+grafico <- 
+  f_percentual_municipios_regiao_ano(cmun_2013, IBGE, "2013") %>%
+#  bind_rows(f_percentual_municipios_regiao_ano(cmun_2014, IBGE, "2014")) %>%
+#  bind_rows(f_percentual_municipios_regiao_ano(cmun_2015, IBGE, "2015")) %>%
+#  bind_rows(f_percentual_municipios_regiao_ano(cmun_2016, IBGE, "2016")) %>%
+#  bind_rows(f_percentual_municipios_regiao_ano(cmun_2017, IBGE, "2017")) %>%
+#  bind_rows(f_percentual_municipios_regiao_ano(cmun_2018, IBGE, "2018")) %>%
+#  bind_rows(f_percentual_municipios_regiao_ano(cmun_2019, IBGE, "2019")) %>%
+  bind_rows(f_percentual_municipios_regiao_ano(cmun_2020, IBGE, "2020")) %>%
+#  bind_rows(f_percentual_municipios_regiao_ano(cmun_2021, IBGE, "2021")) %>%
+#  bind_rows(f_percentual_municipios_regiao_ano(cmun_2022, IBGE, "2022")) %>%
+  bind_rows(f_percentual_municipios_regiao_ano(cmun_2023, IBGE, "2023")) %>%
+  bind_rows(f_percentual_municipios_regiao_ano(cmun_2024, IBGE, "2024")) %>%
+  
+  f_grafico_col_group_percent(Região, Percentual, Ano, 1)
+
+grafico
+```
+
+## Estrutura administrativa e dinâmica de funcionamento
+
+Em relação aos Conselhos Estaduais, atualmente 96% informam possuir sede específica para funcionamento do controle social no SUAS, conforme pode ser observado no @fig-ceas_sede, apresentando leve redução com relação a 2023. A existência de sede para o funcionamento dos Conselhos é essencial, pois além de garantir identidade na perspectiva de espaço ao qual a população pode acessar, também assegura o trabalho da/o secretária/o executiva/o e demais profissionais com a disposição de locais para arquivos e documentos, para reuniões, entre outros.
+
+```{r fig-ceas_sede, fig.cap = "Percentual de Conselhos Estaduais que possuem local/sede específicos para funcionamento - Brasil, 2012 a 2023"}
+
+grafico <- 
+  f_sim(cest_2012, q8, "2012") %>%
+  bind_rows(f_sim(cest_2013, q8, "2013")) %>%
+  bind_rows(f_sim(cest_2014, q9, "2014")) %>%
+  bind_rows(f_sim(cest_2015, q8, "2015")) %>%
+  bind_rows(f_sim(cest_2016, q6, "2016")) %>%
+  bind_rows(f_sim(cest_2017, q7, "2017")) %>%
+  bind_rows(f_sim(cest_2018, q_6, "2018")) %>%
+  bind_rows(f_sim(cest_2019, q6, "2019")) %>%
+  bind_rows(f_sim(cest_2020, q6, "2020")) %>%
+  bind_rows(f_sim(cest_2021, q6, "2021")) %>%
+  bind_rows(f_sim(cest_2022, q6, "2022")) %>%
+  bind_rows(f_sim(cest_2023, q6, "2023")) %>%
+  bind_rows(f_sim(cest_2024, q7, "2024")) %>%
+  
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+No que se refere aos Conselhos Municipais de Assistência Social, o @fig-cmas_sede mostra um crescimento ao longo dos anos no percentual de Conselhos Municipais que possuem sede para o funcionamento, com aumento de mais 1 ponto percentual em 2024, chegando a 61%.
+
+```{r fig-cmas_sede, fig.cap = "Percentual de Conselhos Municipais que possuem local/sede específicos para funcionamento - Brasil, 2012 a 2024"}
+
+grafico <- f_sim(cmun_2012, q8, "2012") %>%
+   bind_rows(f_sim(cmun_2013, q8, "2013")) %>%
+   bind_rows(f_sim(cmun_2014, q9, "2014")) %>%
+   bind_rows(f_sim(cmun_2015, q9, "2015")) %>%
+   bind_rows(f_sim(cmun_2016, q6, "2016")) %>%
+   bind_rows(f_sim(cmun_2017, q7, "2017")) %>%
+   bind_rows(f_sim(cmun_2018, q_6, "2018")) %>%
+   bind_rows(f_sim(cmun_2019, q6, "2019")) %>%
+   bind_rows(f_sim(cmun_2020, q6, "2020")) %>%
+   bind_rows(f_sim(cmun_2021, q6, "2021")) %>%
+   bind_rows(f_sim(cmun_2022, q6, "2022")) %>%
+   bind_rows(f_sim(cmun_2023, q6, "2023")) %>%
+  bind_rows(f_sim(cmun_2024, q7, "2024")) %>%
+
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+De acordo com a [Resolução CNAS nº 100/2023](https://aplicacoes.mds.gov.br/snas/regulacao/visualizar.php?codigo=6470), os Conselhos de Assistência Social devem contar com uma Secretaria Executiva, diretamente vinculada ao Conselho e subordinada à sua presidência e ao colegiado, com a finalidade de prestar suporte técnico e administrativo ao exercício de suas competências.
+
+Conforme apresentado no @fig-ceas_se, o percentual de Conselhos Estaduais de Assistência Social que possuem secretárias(os) executivas(os) atuando exclusivamente no Conselho apresentou variações ao longo da série histórica. Em 2024, observa-se uma retomada do crescimento desse indicador, alcançando 92% dos Conselhos Estaduais, aproximando-se do parâmetro estabelecido pela Resolução e indicando um fortalecimento da estrutura de apoio ao funcionamento e ao exercício do controle social no âmbito dos Conselhos.
+
+```{r fig-ceas_se, fig.cap = "Percentual de Conselhos Estaduais que possuem secretárias/os executivas/os trabalhando exclusivamente no Conselho - Brasil, 2012 a 2024"}
+
+grafico <- f_sim(cest_2012, q16, "2012") %>%
+   bind_rows(f_sim(cest_2013, q17, "2013")) %>%
+   bind_rows(f_sim(cest_2014, q19, "2014")) %>%
+   bind_rows(f_sim(cest_2015, q19, "2015")) %>%
+   bind_rows(f_sim(cest_2016, q14, "2016")) %>%
+   bind_rows(f_sim(cest_2017, q14, "2017")) %>%
+   bind_rows(f_sim(cest_2018, q_13, "2018")) %>%
+   bind_rows(f_sim(cest_2019, q13, "2019")) %>%
+   bind_rows(f_sim(cest_2020, q13, "2020")) %>%
+   bind_rows(f_sim(cest_2021, q13, "2021")) %>%
+   bind_rows(f_sim(cest_2022, q13, "2022")) %>%
+   bind_rows(f_sim(cest_2023, q13, "2023")) %>%
+   bind_rows(f_sim(cest_2024, q15, "2024")) %>%
+  
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+Nos Conselhos Municipais de Assistência Social, observa-se no @fig-cmas_se uma trajetória de crescimento no percentual daqueles que possuem Secretaria Executiva, independentemente de a(o) secretária(o) atuar exclusivamente no Conselho. O indicador passou de 63%, em 2012, para 80%, em 2018, mantendo-se relativamente estável nesse patamar nos anos subsequentes, com pequenas variações. Em 2024, verifica-se um novo avanço, alcançando 83% dos Conselhos Municipais, o que sugere um movimento de fortalecimento da estrutura de apoio técnico e administrativo necessária ao funcionamento dos conselhos e ao exercício do Controle Social no âmbito do SUAS.
+
+```{r fig-cmas_se, fig.cap = "Percentual de Conselhos Municipais que possuem Secretaria Executiva - Brasil, 2012 a 2024"}
+
+grafico <-
+  f_sim(cmun_2012, q13, "2012") %>%
+  bind_rows(f_sim(cmun_2013, q14, "2013")) %>%
+  bind_rows(f_sim(cmun_2014, q16, "2014")) %>%
+  bind_rows(f_sim(cmun_2015, q16, "2015")) %>%
+  bind_rows(f_sim(cmun_2016, q13, "2016")) %>%
+  bind_rows(f_sim(cmun_2017, q13, "2017")) %>%
+  bind_rows(f_sim(cmun_2018, q_12, "2018")) %>%
+  bind_rows(f_sim(cmun_2019, q12, "2019")) %>%
+  bind_rows(f_sim(cmun_2020, q12, "2020")) %>%
+  bind_rows(f_sim(cmun_2021, q12, "2021")) %>%
+  bind_rows(f_sim(cmun_2022, q12, "2022")) %>%
+  bind_rows(f_sim(cmun_2023, q12, "2023")) %>%
+  bind_rows(f_sim(cmun_2024, q14, "2024")) %>%
+  
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+A normativa da assistência social estabelece que, nos Municípios de Pequeno Porte I e II, a(o) secretária(o) executiva(o) do Conselho de Assistência Social não precisa atuar de forma exclusiva. Esse aspecto se reflete nos dados apresentados no @fig-CRAS-porte, que evidenciam baixos percentuais de Conselhos com secretárias(os) executivas(os) dedicadas(os) exclusivamente às suas atividades: apenas 9,9% nos Municípios de Pequeno Porte I e 20% nos de Pequeno Porte II. À medida que aumenta o porte populacional dos municípios, observa-se também crescimento desse percentual, alcançando 28% nos Municípios de Médio Porte e 46% nos de Grande Porte. Ainda assim, mesmo nas Metrópoles, onde se pressupõe uma maior capacidade institucional, o indicador não atinge a totalidade dos Conselhos, chegando a 95%. Em âmbito nacional, apenas 16% dos Conselhos Municipais de Assistência Social informaram contar com secretárias(os) executivas(os) atuando exclusivamente no Conselho.
+
+```{r fig-CRAS-porte, fig.cap = "Percentual de Conselhos Municipais que possuem secretárias/os executivas/os trabalhando exclusivamente no Conselho por porte populacional estimado dos municípios - Brasil, 2024", fig.footer = "Fonte: MDS, Censo SUAS; e IBGE, estimativas da população residente para os municípios"}
+
+dados <- cmun_2024 %>%
+  mutate(q = q15) %>%
+  select(IBGE, q) %>%
+  mutate(IBGE = as.character(IBGE)) %>%
+  filter(str_length(IBGE) >= 6) %>%
+  left_join(porte_municipios, by = c("IBGE" = "IBGE")) %>%
+  group_by(Porte, q) %>%
+  summarise(n=n())
+
+niveis_porte <- dados$Porte %>%
+  levels() %>%
+  append("Brasil")
+
+grafico <- dados %>%
+  spread(Porte, n, fill = 0) %>%
+  mutate("Brasil" = rowSums(.[2:6])) %>%
+  gather("Porte","n",-q) %>%
+  mutate(Porte = factor(Porte, levels = niveis_porte)) %>%
+  group_by(Porte) %>%
+  mutate("Percentual" = n/sum(n)) %>%
+  filter(q == "Sim")  %>%
+
+  f_grafico_col_percent(Porte, Percentual)
+
+grafico
+```
+
+Em relação à dinâmica de funcionamento, a normativa estabelece que o plenário deve se reunir ordinariamente, no mínimo, uma vez por mês e, extraordinariamente, sempre que necessário. Conforme apresentado no @fig-qtdceas_reuniao, observa-se que 38% dos Conselhos realizaram entre 12 a 14 reuniões em 2024, percentual idêntico ao daqueles que realizaram 15 ou mais reuniões. Considerando conjuntamente essas duas categorias, verifica-se que 76% dos Conselhos Estaduais realizaram pelo menos uma reunião mensal, atendendo ou superando a periodicidade mínima prevista normativamente. Por outro lado, 19% dos Conselhos informaram ter realizado entre 9 a 11 reuniões no ano e 3,8% entre 6 a 8 reuniões, indicando que uma parcela dos Conselhos não alcançou a frequência mínima de reuniões estabelecida, o que pode representar limitações para o exercício regular das funções de deliberação, acompanhamento e controle social da Política de Assistência Social.
+
+```{r fig-qtdceas_reuniao, fig.cap = "Percentual de Conselhos Estaduais segundo número de reuniões plenárias realizadas no ano anterior - Brasil, 2012, 2017, 2022, 2023 e 2024"}
+
+f_local = function(df, q, x) {
+  q <- enquo(q)
+  x <- quo_name(x)
+
+  df %>%
+    select("Grupo" = !! q) %>%
+    mutate(Grupo = case_when(
+      Grupo < 6  ~ "De 0 a 5 reuniões",
+      Grupo < 9  ~ "De 6 a 8 reuniões",
+      Grupo < 12  ~ "De 9 a 11 reuniões",
+      Grupo < 15  ~ "De 12 a 14 reuniões",
+      Grupo >= 15  ~ "15 ou mais reuniões",
+      TRUE ~ as.character(Grupo))) %>%
+#    filter(!is.na(Grupo)) %>%
+    mutate(Grupo = factor(Grupo, levels = c(
+      "De 0 a 5 reuniões",
+      "De 6 a 8 reuniões",
+      "De 9 a 11 reuniões",
+      "De 12 a 14 reuniões",
+      "15 ou mais reuniões"))) %>%
+    group_by(Grupo) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    mutate(x = !! x)
+}
+
+grafico <- 
+  f_local(cest_2012, q22, "2012") %>%
+  bind_rows(f_local(cest_2017, q34, "2017")) %>%
+  bind_rows(f_local(cest_2022, q25, "2022")) %>%
+  bind_rows(f_local(cest_2023, q22, "2023")) %>%
+  bind_rows(f_local(cest_2024, q24, "2024")) %>%
+  f_grafico_col_stack_percent(x, Percentual, Grupo, 5)
+
+grafico
+```
+
+Nos Conselhos Municipais, a periodicidade das reuniões deve estar prevista em seu regimento interno, observando-se a realização de, no mínimo, uma reunião ordinária mensal, conforme estabelece a [Resolução CNAS nº 100/2023](https://aplicacoes.mds.gov.br/snas/regulacao/visualizar.php?codigo=6470).
+
+Os dados apresentados na @fig-qtdcmas_reuniao evidenciam uma distribuição heterogênea quanto à frequência das reuniões realizadas pelos Conselhos Municipais em 2024. Observa-se que 14% dos Conselhos realizaram entre 0 e 5 reuniões ao longo do ano, enquanto 27% promoveram de 6 a 8 reuniões e 23% realizaram entre 9 e 11 encontros. Por sua vez, 24% dos Conselhos informaram ter realizado de 12 a 14 reuniões e 12% registraram 15 ou mais reuniões no período.
+
+Considerando que a realização de, pelo menos, 12 reuniões anuais correspondem ao cumprimento da periodicidade mínima prevista normativamente, os dados indicam que apenas 36% dos Conselhos Municipais atingiram ou superaram esse parâmetro, ao passo que a maioria realizou um número de reuniões inferior ao recomendado, aspecto que pode repercutir na regularidade das atividades deliberativas e no exercício do controle social da Política de Assistência Social.
+
+```{r fig-qtdcmas_reuniao, fig.cap = "Percentual de Conselhos Municipais segundo número de reuniões plenárias (ordinárias e extraordinárias) realizadas no ano anterior, para os Conselhos que informaram ter publicizado o calendário de reuniões - Brasil, 2020 a 2023"}
+
+f_local = function(df, q, condicao, x) {
+  q <- enquo(q)
+  condicao <- enquo(condicao)
+  x <- quo_name(x)
+
+  df %>%
+    filter(!! condicao != "Sim") %>% # Tira os Conselhos que não publicizaram calendário de reuniões, porque em 2023 esses Conselhos não responderam à pergunta sobre quantidade de reuniões realizadas.
+    select("Grupo" = !! q) %>%
+    mutate(Grupo = case_when(
+      Grupo < 6  ~ "De 0 a 5 reuniões",
+      Grupo < 9  ~ "De 6 a 8 reuniões",
+      Grupo < 12  ~ "De 9 a 11 reuniões",
+      Grupo < 15  ~ "De 12 a 14 reuniões",
+      Grupo >= 15  ~ "15 ou mais reuniões",
+      TRUE ~ as.character(Grupo))) %>%
+    filter(!is.na(Grupo)) %>%
+    mutate(Grupo = factor(Grupo, levels = c(
+      "De 0 a 5 reuniões",
+      "De 6 a 8 reuniões",
+      "De 9 a 11 reuniões",
+      "De 12 a 14 reuniões",
+      "15 ou mais reuniões"))) %>%
+    group_by(Grupo) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    mutate(x = !! x)
+}
+
+grafico <- 
+#  f_local(cmun_2012, q22, "2012") %>%
+#  bind_rows(f_local(cmun_2017, q34, "2017")) %>%
+  f_local(cmun_2020, q25, q24_0, "2020") %>%
+  bind_rows(f_local(cmun_2021, q25, q24_0, "2021")) %>%
+  bind_rows(f_local(cmun_2022, q25, q24_0, "2022")) %>%
+  bind_rows(f_local(cmun_2023, q22, q21_0, "2023")) %>%
+  bind_rows(f_local(cmun_2024, q24, q23_0, "2024")) %>%
+  f_grafico_col_stack_percent(x, Percentual, Grupo, 5)
+
+grafico
+```
+
+```{r fig-qtd_reuniao, fig.cap = "xxx", eval=FALSE}
+
+cmun_2010_regiao <- cmun_2010 %>%
+  select(Região) %>%
+  mutate(Região = str_replace(Região, "Região ", "")) %>%
+  group_by(Região) %>%
+  summarise(n=n()) %>%
+  ungroup() %>%
+#  mutate(total_regiao=)
+  bind_rows(c(Região="Brasil",summarise_all(select(.,-Região), 'sum')))
+
+ cmun_2011_regiao <- cmun_2011 %>%
+   select(Região) %>%
+   mutate(Região = str_replace(Região, "Região ", "")) %>%
+   group_by(Região) %>%
+   summarise(n=n()) %>%
+   ungroup() %>%
+   bind_rows(c(Região="Brasil",summarise_all(select(.,-Região), 'sum')))
+
+ cmun_2012_regiao <- cmun_2012 %>%
+   select(Região) %>%
+   mutate(Região = str_replace(Região, "Região ", "")) %>%
+   group_by(Região) %>%
+   summarise(n=n()) %>%
+   ungroup() %>%
+   bind_rows(c(Região="Brasil",summarise_all(select(.,-Região), 'sum')))
+
+ cmun_2013_regiao <- cmun_2013 %>%
+  select(Região) %>%
+   mutate(Região = str_replace(Região, "Região ", "")) %>%
+   group_by(Região) %>%
+   summarise(n=n()) %>%
+   ungroup() %>%
+   bind_rows(c(Região="Brasil",summarise_all(select(.,-Região), 'sum')))
+
+ cmun_2014_regiao <- cmun_2014 %>%
+   select(Região) %>%
+   mutate(Região = str_replace(Região, "Região ", "")) %>%
+   group_by(Região) %>%
+   summarise(n=n()) %>%
+   ungroup() %>%
+  bind_rows(c(Região="Brasil",summarise_all(select(.,-Região), 'sum')))
+
+ cmun_2015_regiao <- cmun_2015 %>%
+  select(Região) %>%
+   mutate(Região = str_replace(Região, "Região ", "")) %>%
+   group_by(Região) %>%
+   summarise(n=n()) %>%
+   ungroup() %>%
+   bind_rows(c(Região="Brasil",summarise_all(select(.,-Região), 'sum')))
+
+ cmun_2016_regiao <- cmun_2016 %>%
+   select(Região) %>%
+   mutate(Região = str_replace(Região, "Região ", "")) %>%
+   group_by(Região) %>%
+   summarise(n=n()) %>%
+   ungroup() %>%
+   bind_rows(c(Região="Brasil",summarise_all(select(.,-Região), 'sum')))
+
+ cmun_2017_regiao <- cmun_2017 %>%
+ select(Região) %>%
+   mutate(Região = str_replace(Região, "Região ", "")) %>%
+   group_by(Região) %>%
+  summarise(n=n()) %>%
+   ungroup() %>%
+   bind_rows(c(Região="Brasil",summarise_all(select(.,-Região), 'sum')))
+
+ cmun_regiao <- cmun_2010_regiao %>%
+   left_join(cmun_2011_regiao, by = "Região") %>%
+   left_join(cmun_2012_regiao, by = "Região") %>%
+   left_join(cmun_2013_regiao, by = "Região") %>%
+   left_join(cmun_2014_regiao, by = "Região") %>%
+   left_join(cmun_2015_regiao, by = "Região") %>%
+   left_join(cmun_2016_regiao, by = "Região") %>%
+   left_join(cmun_2017_regiao, by = "Região")
+
+  names(cmun_regiao) <- c("Região","2010","2011","2012","2013","2014","2015","2016","2017")
+
+
+#  ggplot(aes(x = Região, y = Percentual, group = Ano)) +
+#  geom_col(aes(fill = Ano), position="dodge") +
+#  geom_text(aes(label = percent(Percentual), y=Percentual+.07), position = position_dodge(width = 0.9), angle = 90) +
+#  scale_y_continuous(expand = expansion(mult = c(0, .1))) +
+#  theme(legend.position="bottom",
+#        legend.title = element_blank(),
+#        axis.title = element_blank(),
+#        axis.ticks = element_blank(),
+#        axis.text.y = element_blank(),
+#        axis.line.x = element_line(),
+#        panel.background = element_blank(),
+#        plot.background = element_rect(colour = "black")) +
+#  guides(fill=guide_legend(nrow=1,byrow=TRUE))
+
+
+```
+
+```{r , fig.cap = "xxxx", eval=FALSE}
+
+#cest_2010_regiao <- cest_2010 %>%
+#  select(Região) %>%
+#  mutate(Região = str_replace(Região, "Região ", "")) %>%
+#  group_by(Região) %>%
+#  summarise(n=n()) %>%
+#  ungroup() %>%
+#  bind_rows(c(Região="Brasil",summarise_all(select(.,-Região), 'sum')))
+
+ cest_2011_regiao <- cest_2011 %>%
+   select(Região) %>%
+   mutate(Região = str_replace(Região, "Região ", "")) %>%
+   group_by(Região) %>%
+   summarise(n=n()) %>%
+   ungroup() %>%
+   bind_rows(c(Região="Brasil",summarise_all(select(.,-Região), 'sum')))
+
+ cest_2012_regiao <- cest_2012 %>%
+   select(Região) %>%
+   mutate(Região = str_replace(Região, "Região ", "")) %>%
+   group_by(Região) %>%
+   summarise(n=n()) %>%
+   ungroup() %>%
+   bind_rows(c(Região="Brasil",summarise_all(select(.,-Região), 'sum')))
+
+# cest_2013_regiao <- cest_2013 %>%
+#  select(Região) %>%
+#   mutate(Região = str_replace(Região, "Região ", "")) %>%
+#   group_by(Região) %>%
+#   summarise(n=n()) %>%
+#   ungroup() %>%
+#   bind_rows(c(Região="Brasil",summarise_all(select(.,-Região), 'sum')))
+
+# cest_2014_regiao <- cest_2014 %>%
+#   select(Região) %>%
+#   mutate(Região = str_replace(Região, "Região ", "")) %>%
+#   group_by(Região) %>%
+#   summarise(n=n()) %>%
+#   ungroup() %>%
+#  bind_rows(c(Região="Brasil",summarise_all(select(.,-Região), 'sum')))
+
+ cest_2015_regiao <- cest_2015 %>%
+  select(Região) %>%
+   mutate(Região = str_replace(Região, "Região ", "")) %>%
+   group_by(Região) %>%
+   summarise(n=n()) %>%
+   ungroup() %>%
+   bind_rows(c(Região="Brasil",summarise_all(select(.,-Região), 'sum')))
+
+# cest_2016_regiao <- cest_2016 %>%
+#   select(Região) %>%
+#   mutate(Região = str_replace(Região, "Região ", "")) %>%
+#   group_by(Região) %>%
+#   summarise(n=n()) %>%
+#   ungroup() %>%
+#   bind_rows(c(Região="Brasil",summarise_all(select(.,-Região), 'sum')))
+
+ cest_2017_regiao <- cest_2017 %>%
+ select(Região) %>%
+   mutate(Região = str_replace(Região, "Região ", "")) %>%
+   group_by(Região) %>%
+  summarise(n=n()) %>%
+   ungroup() %>%
+   bind_rows(c(Região="Brasil",summarise_all(select(.,-Região), 'sum')))
+
+# cest_regiao <- cest_2010_regiao %>%
+ cest_regiao <- cest_2011_regiao %>%
+#   left_join(cest_2011_regiao, by = "Região") %>%
+   left_join(cest_2012_regiao, by = "Região") %>%
+#   left_join(cest_2013_regiao, by = "Região") %>%
+#   left_join(cest_2014_regiao, by = "Região") %>%
+   left_join(cest_2015_regiao, by = "Região") %>%
+#   left_join(cest_2016_regiao, by = "Região") %>%
+   left_join(cest_2017_regiao, by = "Região")
+
+#  names(cest_regiao) <- c("Região","2010","2011","2012","2013","2014","2015","2016","2017")
+
+```
+
+## Uso do IGD para apoio ao Controle Social e instância de Controle Social do Programa Bolsa Família e do CadÚnico
+
+Os recursos do Índice de Gestão Descentralizada do Programa Bolsa Família (IGD-PBF) e do Índice de Gestão Descentralizada do SUAS (IGD-SUAS) podem ser utilizados para o fortalecimento do controle social, incluindo ações de apoio técnico e operacional aos Conselhos de Assistência Social. Conforme estabelecem as [normativas do SUAS](https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2024/Decreto/D12064.htm#art6), no mínimo 3% dos recursos transferidos aos entes federativos para o apoio à gestão e à execução descentralizada do Programa Bolsa Família e do Cadastro Único devem ser destinados às atividades de apoio técnico e operacional dos respectivos Conselhos de Assistência Social.
+
+Os dados apresentados no @fig-ceas_igd demonstram que, em 2024, todas as Unidades da Federação destinaram, pelo menos, o percentual mínimo de 3% dos recursos do IGD-PBF e do IGD-SUAS para o custeio das despesas de funcionamento dos Conselhos Estaduais de Assistência Social. Esse resultado evidencia a observância da normativa pelos estados e representa um importante indicativo de fortalecimento das condições institucionais para o exercício do controle social no âmbito do SUAS.
+
+```{r fig-ceas_igd, fig.cap = "Percentual de Conselhos Estaduais que possuem destinação de pelo menos 3% dos recursos do IGD Bolsa Família e IGD SUAS para seu funcionamento - Brasil, 2012 a 2024"}
+
+grafico <- f_sim(cest_2012, q7, "2012") %>%
+   bind_rows(f_sim(cest_2013, q7, "2013")) %>%
+   bind_rows(f_sim(cest_2014, q8, "2014")) %>%
+   bind_rows(f_sim(cest_2015, q8, "2015")) %>%
+   bind_rows(f_sim(cest_2016, q5, "2016")) %>%
+   bind_rows(f_sim(cest_2017, q18, "2017")) %>%
+   bind_rows(f_sim(cest_2018, q_17, "2018")) %>%
+   bind_rows(f_sim(cest_2019, q17, "2019")) %>%
+   bind_rows(f_sim(cest_2020, q20, "2020")) %>%
+   bind_rows(f_sim(cest_2021, q20, "2021")) %>%
+   bind_rows(f_sim(cest_2022, q20, "2022")) %>%
+   bind_rows(f_sim(cest_2023, q17, "2023")) %>%
+   bind_rows(f_sim(cest_2024, q19, "2024")) %>%
+  
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+Em relação à destinação de pelo menos 3% dos recursos do IGD Bolsa Família e IGD SUAS aos Conselhos Municipais, o @fig-cmas_igd mostra que, em 2024, houve uma redução para 79% no percentual dos Conselhos que informaram receber este recurso.
+
+```{r fig-cmas_igd, fig.cap = "Percentual de Conselhos Municipais que possuem destinação de pelo menos 3% dos recursos do IGD Bolsa Família e IGD SUAS para seu funcionamento - Brasil, 2012 a 2023"}
+
+grafico <- f_sim(cmun_2012, q7, "2012") %>%
+   bind_rows(f_sim(cmun_2013, q7, "2013")) %>%
+   bind_rows(f_sim(cmun_2014, q8, "2014")) %>%
+   bind_rows(f_sim(cmun_2015, q8, "2015")) %>%
+   bind_rows(f_sim(cmun_2016, q5, "2016")) %>%
+   bind_rows(f_sim(cmun_2017, q18, "2017")) %>%
+   bind_rows(f_sim(cmun_2018, q_17, "2018")) %>%
+   bind_rows(f_sim(cmun_2019, q17, "2019")) %>%
+   bind_rows(f_sim(cmun_2020, q20, "2020")) %>%
+   bind_rows(f_sim(cmun_2021, q20, "2021")) %>%
+   bind_rows(f_sim(cmun_2022, q20, "2022")) %>%
+   bind_rows(f_sim(cmun_2023, q17, "2023")) %>%
+   bind_rows(f_sim(cmun_2024, q19, "2024")) %>%
+  
+  #fazer a seleção das variaveis
+
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+De acordo com a Resolução CNAS nº 202/2025, os Conselhos de Assistência Social constituem as instâncias de participação e controle social do Programa Bolsa Família e do Cadastro Único para Programas Sociais do Governo Federal. A normativa também reafirma a obrigatoriedade da destinação de parte dos recursos dos índices de gestão descentralizada para o fortalecimento do controle social, além de estabelecer outras diretrizes relacionadas ao acompanhamento e à fiscalização desses programas.
+
+Conforme apresentado na @fig-ceas_icspbf2, em 2024, 92% dos Conselhos Estaduais de Assistência Social informaram exercer a função de instância de controle social do Programa Bolsa Família, representando um aumento em relação aos 88% registrados em 2023. Apesar dessa recuperação, o percentual ainda permanece abaixo do observado em anos anteriores, quando a totalidade dos Conselhos Estaduais (100%) desempenhava essa função, como ocorreu em 2016, 2018 e 2019. A redução verificada a partir de 2020 e a posterior recuperação do indicador sugerem a necessidade de acompanhamento contínuo, considerando a importância do controle social para a transparência, o monitoramento e o aprimoramento da gestão do Programa Bolsa Família e do Cadastro Único.
+
+```{r fig-ceas_icspbf2, fig.cap = "Percentual de Conselhos Estaduais de Assistência Social que são instância de controle Social do PBF - Brasil, 2012 a 2024"}
+
+grafico <- 
+  f_sim(cest_2012, q39, "2012") %>%
+  bind_rows(f_sim(cest_2013, q40, "2013")) %>%
+  bind_rows(f_sim(cest_2014, q41, "2014")) %>%
+  bind_rows(f_sim(cest_2015, q39, "2015")) %>%
+  bind_rows(f_sim(cest_2016, q32, "2016")) %>%
+  bind_rows(f_sim(cest_2017, q47, "2017")) %>%
+  bind_rows(f_sim(cest_2018, q_43, "2018")) %>%
+  bind_rows(f_sim(cest_2019, q39, "2019")) %>%
+  bind_rows(f_sim(cest_2020, q40, "2020")) %>%
+  bind_rows(f_sim(cest_2021, q40, "2021")) %>%
+  bind_rows(f_sim(cest_2022, q40, "2022")) %>%
+  bind_rows(f_sim(cest_2023, q34, "2023")) %>%
+  bind_rows(f_sim(cest_2024, q35, "2024")) %>%
+ 
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+Em relação aos Conselhos Municipais de Assistência Social, observa-se na @fig-cmas_icspbf uma trajetória de crescimento no percentual daqueles que informam atuar como Instância de controle social do Programa Bolsa Família até 2018, quando o indicador atingiu 93%. Entre 2018 e 2020, o percentual permaneceu relativamente estável, seguido de uma redução em 2021 e 2022. A partir de 2023, contudo, verifica-se uma retomada do crescimento, alcançando 92% em 2023 e 93% em 2024, patamar equivalente ao maior percentual registrado na série histórica.
+
+```{r fig-cmas_icspbf, fig.cap = "Percentual de Conselhos Municipais de Assistência Social que são Instância de Controle Social do Programa Bolsa Família - Brasil, 2012 a 2024"}
+
+grafico <- f_sim(cmun_2012, q39, "2012") %>%
+  bind_rows(f_sim(cmun_2013, q40, "2013")) %>%
+  bind_rows(f_sim(cmun_2014, q41, "2014")) %>%
+  bind_rows(f_sim(cmun_2015, q39, "2015")) %>%
+  bind_rows(f_sim(cmun_2016, q32, "2016")) %>%
+  bind_rows(f_sim(cmun_2017, q47, "2017")) %>%
+  bind_rows(f_sim(cmun_2018, q_43, "2018")) %>%
+  bind_rows(f_sim(cmun_2019, q39, "2019")) %>%
+  bind_rows(f_sim(cmun_2020, q40, "2020")) %>%
+  bind_rows(f_sim(cmun_2021, q40, "2021")) %>%
+  bind_rows(f_sim(cmun_2022, q40, "2022")) %>%
+  bind_rows(f_sim(cmun_2023, q34, "2023")) %>%
+  bind_rows(f_sim(cmun_2024, q35, "2024")) %>%
+ 
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+## Deliberação sobre planejamento, orçamento e benefícios eventuais
+
+A elaboração do Plano de Assistência Social está prevista na Lei Orgânica da Assistência Social (LOAS) e na Norma Operacional Básica do SUAS (NOB-SUAS/2012). Trata-se de um instrumento de planejamento de responsabilidade do órgão gestor da política de assistência social, que deve ser submetido à apreciação e aprovação do respectivo Conselho de Assistência Social, reafirmando o papel do controle social na definição das diretrizes, prioridades e metas da política.
+
+Conforme apresentado na @fig-ceas_plano, o percentual de Conselhos Estaduais que informaram ter discutido o Plano de Assistência Social referente ao ano anterior atingiu 85% em 2021. Nos anos seguintes, observou-se uma redução desse indicador, que passou para 65% em 2022 e para 62% em 2023. Em 2024, entretanto, verificou-se uma recuperação expressiva, alcançando 92%, o maior percentual registrado na série histórica.
+
+Embora a LOAS estabeleça que o Plano de Assistência Social tenha vigência quadrienal, a NOB-SUAS/2012 recomenda que suas atualizações anuais sejam submetidas ao respectivo Conselho de Assistência Social. Nesse sentido, o aumento observado em 2024 pode indicar um fortalecimento dos processos de planejamento e da participação dos Conselhos Estaduais no acompanhamento e na deliberação sobre os instrumentos de gestão da política de assistência social.
+
+```{r fig-ceas_plano, fig.cap = "Percentual de Conselhos Estaduais que discutiram sobre o Plano de Assistência Social no ano anterior - Brasil, 2014 a 2024"}
+
+
+grafico <- 
+  f_sim(cest_2014, q29_3, "2014") %>%
+  bind_rows(f_sim(cest_2015, q29c, "2015")) %>%
+  bind_rows(f_sim(cest_2016, q22c, "2016")) %>%
+  bind_rows(f_sim(cest_2017, q40.3, "2017")) %>%
+  bind_rows(f_sim(cest_2018, q_34_4, "2018")) %>%
+  bind_rows(f_sim(cest_2019, q32_4, "2019")) %>%
+  bind_rows(f_sim(cest_2020, q33_4, "2020")) %>%
+  bind_rows(f_sim(cest_2021, q33_4, "2021")) %>%
+  bind_rows(f_sim(cest_2022, q33_4, "2022")) %>%
+  bind_rows(f_sim(cest_2023, q28_4, "2023")) %>%
+  bind_rows(f_sim(cest_2024, q30_4, "2024")) %>%
+  
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+Em relação aos Conselhos Municipais de Assistência Social, observa-se na @fig-cmas_plano uma variação ao longo da série histórica no percentual daqueles que informaram ter discutido o Plano de Assistência Social referente ao ano anterior. Destaca-se a redução expressiva registrada no Censo SUAS de 2023, quando o indicador passou de 82%, em 2022, para 67%. Em 2024, contudo, verifica-se uma recuperação desse percentual, que alcançou 75%, embora ainda permaneça abaixo do patamar observado em 2022.
+
+```{r fig-cmas_plano, fig.cap = "Percentual de Conselhos Municipais que discutiram sobre o Plano de Assistência Social no ano anterior - Brasil, 2014 a 2024"}
+
+grafico <-
+  f_sim(cmun_2014, q29_3, "2014") %>%
+  bind_rows(f_sim(cmun_2015, q29c, "2015")) %>%
+  bind_rows(f_sim(cmun_2016, q22c, "2016")) %>%
+  bind_rows(f_sim(cmun_2017, q40.3, "2017")) %>%
+  bind_rows(f_sim(cmun_2018, q_34_4, "2018")) %>%
+  bind_rows(f_sim(cmun_2019, q32_4, "2019")) %>%
+  bind_rows(f_sim(cmun_2020, q33_4, "2020")) %>%
+  bind_rows(f_sim(cmun_2021, q33_4, "2021")) %>%
+  bind_rows(f_sim(cmun_2022, q33_4, "2022")) %>%
+  bind_rows(f_sim(cmun_2023, q28_4, "2023")) %>%
+  bind_rows(f_sim(cmun_2024, q30_4, "2024")) %>%
+ 
+   f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+O controle social tem como uma de suas atribuições o exercício democrático de acompanhar a gestão e avaliar a Política de Assistência Social. Nesse contexto, cabe aos Conselhos deliberarem sobre instrumentos de planejamento e financiamento, como a proposta orçamentária do Poder Executivo e o Plano Plurianual (PPA) da Assistência Social. Entretanto, o @fig-ceas_ppa evidencia que, em 2024, houve uma redução no percentual de Conselhos Estaduais que deliberaram sobre a proposta orçamentária, alcançando 65%.
+
+```{r fig-ceas_ppa, fig.cap = "Percentual de Conselhos Estaduais que deliberaram sobre a proposta anual de orçamento do executivo - Brasil, 2012 a 2024"}
+
+
+grafico <- f_sim(cest_2012, q29, "2012") %>%
+   bind_rows(f_sim(cest_2013, q30, "2013")) %>%
+   bind_rows(f_sim(cest_2014, q31, "2014")) %>%
+   bind_rows(f_sim(cest_2015, q31, "2015")) %>%
+   bind_rows(f_sim(cest_2016, q24, "2016")) %>%
+   bind_rows(f_sim(cest_2017, q42, "2017")) %>%
+   bind_rows(f_sim(cest_2018, q_37, "2018")) %>%
+   bind_rows(f_sim(cest_2019, q33, "2019")) %>%
+   bind_rows(f_sim(cest_2020, q34, "2020")) %>%
+   bind_rows(f_sim(cest_2021, q34, "2021")) %>%
+   bind_rows(f_sim(cest_2022, q34, "2022")) %>%
+   bind_rows(f_sim(cest_2023, q29, "2023")) %>%
+   bind_rows(f_sim(cest_2024, q31, "2024")) %>%
+  
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+Em 2024 o percentual de Conselhos Municipais que deliberaram sobre a proposta anual de orçamento do Executivo aumentou em 1 ponto percentual, chegando em 79%, o percentual máximo da série histórica desde 2012 (@fig-cmas_ppa).
+
+```{r fig-cmas_ppa, fig.cap = "Percentual de Conselhos Municipais que deliberaram sobre a proposta anual de orçamento do executivo - Brasil, 2012 a 2024"}
+
+grafico <- f_sim(cmun_2012, q29, "2012") %>%
+  bind_rows(f_sim(cmun_2013, q30, "2013")) %>%
+  bind_rows(f_sim(cmun_2014, q31, "2014")) %>%
+  bind_rows(f_sim(cmun_2015, q31, "2015")) %>%
+  bind_rows(f_sim(cmun_2016, q24, "2016")) %>%
+  bind_rows(f_sim(cmun_2017, q42, "2017")) %>%
+  bind_rows(f_sim(cmun_2018, q_37, "2018")) %>%
+  bind_rows(f_sim(cmun_2019, q33, "2019")) %>%
+  bind_rows(f_sim(cmun_2020, q34, "2020")) %>%
+  bind_rows(f_sim(cmun_2021, q34, "2021")) %>%
+  bind_rows(f_sim(cmun_2022, q34, "2022")) %>%
+  bind_rows(f_sim(cmun_2023, q29, "2023")) %>%
+  bind_rows(f_sim(cmun_2024, q31, "2024")) %>%
+  
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+<!-- A concessão e o valor dos Benefícios Eventuais devem ser definidos pelos Municípios, Estados e Distrito Federal, com base em critérios e prazos estabelecidos pelos Conselhos de Assistência Social. O @fig-ceas_be sinaliza que o Censo SUAS de 2018 foi o que teve maior proporção de conselhos estaduais que aprovaram os critérios e prazos para acesso aos benefícios eventuais. O acompanhamento a partir de 2012 sinaliza um aumento de 31 pontos percentuais até este período, após isso há uma redução chegando no Censo SUAS de 2022 com 65% de aprovação pelos conselhos. [^participacao-9]. -->
+
+<!-- [^participacao-9]: Para o ano de 2016 a pargunta foi alterada impossibilitante a analise histórica -->
+
+```{r fig-ceas_be, fig.cap = "Percentual de CEAS que aprovou em resolução os critérios e prazos para acesso aos Benefícios Eventuais", eval=FALSE}
+
+ grafico <- f_sim(cest_2012, q38, "2012") %>%
+   bind_rows(f_sim(cest_2013, q39, "2013")) %>%
+   bind_rows(f_sim(cest_2014, q40, "2014")) %>%
+   bind_rows(f_sim(cest_2015, q38, "2015")) %>%
+   #bind_rows(f_sim(cest_2016, q8, "2016")) %>%
+   bind_rows(f_sim(cest_2017, q44, "2017")) %>%
+   bind_rows(f_sim(cest_2018, q_39, "2018")) %>%
+   bind_rows(f_sim(cest_2019, q35, "2019")) %>%
+   bind_rows(f_sim(cest_2020, q36, "2020")) %>%
+   bind_rows(f_sim(cest_2021, q36, "2021")) %>%
+   bind_rows(f_sim(cest_2022, q36, "2022")) %>%
+  
+  #2023 e 2024 não teve essa pergunta
+  
+    f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+<!-- Em relação aos Conselhos Municipais, destaca-se através do @fig-cmas_be que 71% dos conselhos deliberam sobre critérios e prazos para acesso aos Benefícios Eventuais. Um progresso de 28 pontos nos últimos 10 anos. -->
+
+```{r fig-cmas_be, fig.cap = "Percentual de CMAS que aprovou em resolução os critérios e prazos para acesso aos Benefícios Eventuais - Brasil, 2012 a 2022", eval=FALSE}
+
+ grafico <- f_sim(cmun_2012, q38, "2012") %>%
+   bind_rows(f_sim(cmun_2013, q39, "2013")) %>%
+   bind_rows(f_sim(cmun_2014, q40, "2014")) %>%
+   bind_rows(f_sim(cmun_2015, q38, "2015")) %>%
+   bind_rows(f_sim(cmun_2016, q31, "2016")) %>%
+   bind_rows(f_sim(cmun_2017, q44, "2017")) %>%
+   bind_rows(f_sim(cmun_2018, q_39, "2018")) %>%
+   bind_rows(f_sim(cmun_2019, q35, "2019")) %>%
+   bind_rows(f_sim(cmun_2020, q36, "2020")) %>%
+   bind_rows(f_sim(cmun_2021, q37, "2021")) %>%
+   bind_rows(f_sim(cmun_2022, q36, "2022")) %>%
+
+ #2023 e 2024 não teve essa pergunta
+  
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+## Representação dos Conselhos de Assistência Social
+
+De acordo com a [Resolução CNAS nº 99/2023](https://blog.mds.gov.br/redesuas/resolucao-cnas-mds-no-99-de-4-de-marco-de-2023/), "a representação dos usuários nas instâncias de participação e de deliberação do SUAS ocorrerá por meio de usuários integrantes de suas organizações representativas, democraticamente designados, preferencialmente dentre aquelas vinculadas aos serviços, programas, projetos, benefícios, transferência de renda e defesa dos direitos dos usuários da Política de Assistência Social".
+
+Observa-se que, entre os diferentes segmentos de representação de usuárias e usuários, o grupo mais presente nos Conselhos Estaduais é o de representantes de fóruns ou coletivos de usuários, presente em 65% dos Conselhos em 2024 (@fig-usu_ceas). Por outro lado, destaca-se, em 2024, a expressiva redução da presença de representantes de usuárias e usuários dos serviços socioassistenciais da Proteção Social Básica, cuja participação caiu de 54% dos Conselhos Estaduais, em 2023, para 31%, em 2024.
+
+Também se observa uma redução significativa na presença de representantes de beneficiárias e beneficiários do Programa Bolsa Família, historicamente o segundo grupo com maior participação nos Conselhos Estaduais. Em 2024, esse segmento esteve presente em apenas 23% dos Conselhos.
+
+```{r}
+f_representantes= function(df, q, ano, cod_categoria){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+  cod_categoria <- quo_name(cod_categoria)
+
+  categoria <- case_when(
+    !! cod_categoria == "1"~"Beneficiárias/os do Programa Bolsa Família",
+    !! cod_categoria == "2"~"Beneficiárias/os ou famílias de beneficiárias/os do BPC",
+    !! cod_categoria == "3"~"Usuárias/os de serviços socioassistenciais de Proteção Social Básica",
+    !! cod_categoria == "4"~"Usuárias/os de serviços socioassistenciais de Proteção Social Especial",
+    !! cod_categoria == "5"~"Representantes de associação comunitária ou de moradores",
+    !! cod_categoria == "6"~"Representantes de fórum ou coletivo de usuárias/os",
+    !! cod_categoria == "7"~"Outros")
+
+  df %>%
+    select(!! q) %>%
+    filter(!is.na(!! q)) %>%
+    group_by(!! q) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    filter(!! q == "Sim") %>%
+    mutate("Categoria" = categoria, "Ano" = !! ano)
+}
+```
+
+```{r fig-usu_ceas, fig.cap = "Percentual de Conselhos Estaduais de Assistência Social segundo presença de grupos de representação de usuárias/os ou organização de usuárias/os - Brasil, 2018 a 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+# #| fig-height: 7
+
+ tabela <- f_representantes(cest_2018,q_68_1,"2018","1") %>%
+  bind_rows(f_representantes(cest_2018,q_68_2,"2018","2")) %>%
+  bind_rows(f_representantes(cest_2018,q_68_3,"2018","3")) %>%
+  bind_rows(f_representantes(cest_2018,q_68_4,"2018","4")) %>%
+  bind_rows(f_representantes(cest_2018,q_68_5,"2018","5")) %>%
+  bind_rows(f_representantes(cest_2018,q_68_6,"2018","6")) %>%
+  bind_rows(f_representantes(cest_2018,q_68_99,"2018","7")) %>%
+
+#  bind_rows(f_representantes(cest_2019,q64_1,"2019","1")) %>%
+#  bind_rows(f_representantes(cest_2019,q64_2,"2019","2")) %>%
+#  bind_rows(f_representantes(cest_2019,q64_3,"2019","3")) %>%
+#  bind_rows(f_representantes(cest_2019,q64_4,"2019","4")) %>%
+#  bind_rows(f_representantes(cest_2019,q64_5,"2019","5")) %>%
+#  bind_rows(f_representantes(cest_2019,q64_6,"2019","6")) %>%
+#  bind_rows(f_representantes(cest_2019,q64_99,"2019","7")) %>%
+   
+  bind_rows(f_representantes(cest_2020,q78_1,"2020","1")) %>%
+  bind_rows(f_representantes(cest_2020,q78_2,"2020","2")) %>%
+  bind_rows(f_representantes(cest_2020,q78_3,"2020","3")) %>%
+  bind_rows(f_representantes(cest_2020,q78_4,"2020","4")) %>%
+  bind_rows(f_representantes(cest_2020,q78_5,"2020","5")) %>%
+  bind_rows(f_representantes(cest_2020,q78_6,"2020","6")) %>%
+  bind_rows(f_representantes(cest_2020,q78_99,"2020","7")) %>%
+  
+#  bind_rows(f_representantes(cest_2021,q78_1,"2021","1")) %>%
+#  bind_rows(f_representantes(cest_2021,q78_2,"2021","2")) %>%
+#  bind_rows(f_representantes(cest_2021,q78_3,"2021","3")) %>%
+#  bind_rows(f_representantes(cest_2021,q78_4,"2021","4")) %>%
+#  bind_rows(f_representantes(cest_2021,q78_5,"2021","5")) %>%
+#  bind_rows(f_representantes(cest_2021,q78_6,"2021","6")) %>%
+#  bind_rows(f_representantes(cest_2021,q78_99,"2021","7")) %>%
+
+#  bind_rows(f_representantes(cest_2022,q78_1,"2022","1")) %>%
+#  bind_rows(f_representantes(cest_2022,q78_2,"2022","2")) %>%
+#  bind_rows(f_representantes(cest_2022,q78_3,"2022","3")) %>%
+#  bind_rows(f_representantes(cest_2022,q78_4,"2022","4")) %>%
+#  bind_rows(f_representantes(cest_2022,q78_5,"2022","5")) %>%
+#  bind_rows(f_representantes(cest_2022,q78_6,"2022","6")) %>%
+#  bind_rows(f_representantes(cest_2022,q78_99,"2022","7")) %>%
+
+  bind_rows(f_representantes(cest_2023,q65_1,"2023","1")) %>%
+  bind_rows(f_representantes(cest_2023,q65_2,"2023","2")) %>%
+  bind_rows(f_representantes(cest_2023,q65_3,"2023","3")) %>%
+  bind_rows(f_representantes(cest_2023,q65_4,"2023","4")) %>%
+  bind_rows(f_representantes(cest_2023,q65_5,"2023","5")) %>%
+  bind_rows(f_representantes(cest_2023,q65_6,"2023","6")) %>%
+  bind_rows(f_representantes(cest_2023,q65_99,"2023","7")) %>%
+  
+  bind_rows(f_representantes(cest_2024,q70_1,"2024","1")) %>%
+  bind_rows(f_representantes(cest_2024,q70_2,"2024","2")) %>%
+  bind_rows(f_representantes(cest_2024,q70_3,"2024","3")) %>%
+  bind_rows(f_representantes(cest_2024,q70_4,"2024","4")) %>%
+  bind_rows(f_representantes(cest_2024,q70_5,"2024","5")) %>%
+  bind_rows(f_representantes(cest_2024,q70_6,"2024","6")) %>%
+  bind_rows(f_representantes(cest_2024,q70_99,"2024","7")) %>%
+ 
+ 
+  ungroup() %>%
+  mutate(Categoria=str_wrap(Categoria,width=42))
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_percent_flip(Categoria, Percentual, Ano, 1)
+
+grafico
+```
+
+Já nos Conselhos Municipais, o grupo de representação com maior percentual de presença é o das/os usuárias/os de serviços socioassistenciais de Proteção Social Básica, que em 2024 estavam em 75% dos Conselhos. O segundo grupo de representação mais presente nos Conselhos Municipais, assim como nos Conselhos Estaduais, é o das/os beneficiárias/os do Programa Bolsa Família, presente em 74% dos Conselhos, reduzindo do percentual observado em 2023 (@fig-usu_cmun).
+
+```{r fig-usu_cmun, fig.cap = "Percentual de Conselhos Municipais de Assistência Social segundo presença de grupos de representação de usuárias/os ou organização de usuárias/os - Brasil, 2018 a 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+# #| fig-height: 6.5
+
+tabela <-f_representantes(cmun_2018,q_68_1,"2018","1") %>%
+  bind_rows(f_representantes(cmun_2018,q_68_2,"2018","2")) %>%
+  bind_rows(f_representantes(cmun_2018,q_68_3,"2018","3")) %>%
+  bind_rows(f_representantes(cmun_2018,q_68_4,"2018","4")) %>%
+  bind_rows(f_representantes(cmun_2018,q_68_5,"2018","5")) %>%
+  bind_rows(f_representantes(cmun_2018,q_68_6,"2018","6")) %>%
+  bind_rows(f_representantes(cmun_2018,q_68_99,"2018","7")) %>%
+
+#  bind_rows(f_representantes(cmun_2019,q64_1,"2019","1")) %>%
+#  bind_rows(f_representantes(cmun_2019,q64_2,"2019","2")) %>%
+#  bind_rows(f_representantes(cmun_2019,q64_3,"2019","3")) %>%
+#  bind_rows(f_representantes(cmun_2019,q64_4,"2019","4")) %>%
+#  bind_rows(f_representantes(cmun_2019,q64_5,"2019","5")) %>%
+#  bind_rows(f_representantes(cmun_2019,q64_6,"2019","6")) %>%
+#  bind_rows(f_representantes(cmun_2019,q64_99,"2019","7")) %>%
+   
+#  bind_rows(f_representantes(cmun_2020,q78_1,"2020","1")) %>%
+#  bind_rows(f_representantes(cmun_2020,q78_2,"2020","2")) %>%
+#  bind_rows(f_representantes(cmun_2020,q78_3,"2020","3")) %>%
+#  bind_rows(f_representantes(cmun_2020,q78_4,"2020","4")) %>%
+#  bind_rows(f_representantes(cmun_2020,q78_5,"2020","5")) %>%
+#  bind_rows(f_representantes(cmun_2020,q78_6,"2020","6")) %>%
+#  bind_rows(f_representantes(cmun_2020,q78_99,"2020","7")) %>%
+   
+  bind_rows(f_representantes(cmun_2021,q78_1,"2021","1")) %>%
+  bind_rows(f_representantes(cmun_2021,q78_2,"2021","2")) %>%
+  bind_rows(f_representantes(cmun_2021,q78_3,"2021","3")) %>%
+  bind_rows(f_representantes(cmun_2021,q78_4,"2021","4")) %>%
+  bind_rows(f_representantes(cmun_2021,q78_5,"2021","5")) %>%
+  bind_rows(f_representantes(cmun_2021,q78_6,"2021","6")) %>%
+  bind_rows(f_representantes(cmun_2021,q78_99,"2021","7")) %>%
+
+#  bind_rows(f_representantes(cmun_2022,q78_1,"2022","1")) %>%
+#  bind_rows(f_representantes(cmun_2022,q78_2,"2022","2")) %>%
+#  bind_rows(f_representantes(cmun_2022,q78_3,"2022","3")) %>%
+#  bind_rows(f_representantes(cmun_2022,q78_4,"2022","4")) %>%
+#  bind_rows(f_representantes(cmun_2022,q78_5,"2022","5")) %>%
+#  bind_rows(f_representantes(cmun_2022,q78_6,"2022","6")) %>%
+#  bind_rows(f_representantes(cmun_2022,q78_99,"2022","7")) %>%
+
+  bind_rows(f_representantes(cmun_2023,q65_1,"2023","1")) %>%
+  bind_rows(f_representantes(cmun_2023,q65_2,"2023","2")) %>%
+  bind_rows(f_representantes(cmun_2023,q65_3,"2023","3")) %>%
+  bind_rows(f_representantes(cmun_2023,q65_4,"2023","4")) %>%
+  bind_rows(f_representantes(cmun_2023,q65_5,"2023","5")) %>%
+  bind_rows(f_representantes(cmun_2023,q65_6,"2023","6")) %>%
+  bind_rows(f_representantes(cmun_2023,q65_99,"2023","7")) %>%
+  
+  bind_rows(f_representantes(cmun_2024,q70_1,"2024","1")) %>%
+  bind_rows(f_representantes(cmun_2024,q70_2,"2024","2")) %>%
+  bind_rows(f_representantes(cmun_2024,q70_3,"2024","3")) %>%
+  bind_rows(f_representantes(cmun_2024,q70_4,"2024","4")) %>%
+  bind_rows(f_representantes(cmun_2024,q70_5,"2024","5")) %>%
+  bind_rows(f_representantes(cmun_2024,q70_6,"2024","6")) %>%
+  bind_rows(f_representantes(cmun_2024,q70_99,"2024","7")) %>%
+
+
+  ungroup() %>%
+  mutate(Categoria=str_wrap(Categoria,width=42))
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_percent_flip(Categoria, Percentual, Ano, 1)
+
+grafico
+```
+
+Em relação à representação das trabalhadoras e dos trabalhadores nos Conselhos Estaduais de Assistência Social, a categoria mais presente é a de representantes de conselhos de classe profissional (CRESS, CFP e outros conselhos de classe), presente em 92% dos Conselhos em 2024. A segunda categoria mais frequente é a de representantes de sindicatos de trabalhadoras e trabalhadores, presente em 58% dos Conselhos no mesmo ano (@fig-trab_rep).
+
+Esses dados evidenciam o protagonismo das entidades de representação profissional e sindical na composição do segmento de trabalhadores nos Conselhos Estaduais de Assistência Social.
+
+```{r}
+f_rep_trab= function(df, q, ano, cod_categoria){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+  cod_categoria <- quo_name(cod_categoria)
+
+  categoria <- case_when(
+    !! cod_categoria == "1"~"Representantes de sindicato de trabalhadoras/es",
+    !! cod_categoria == "2"~"Representantes de conselho de classe profissional (CRESS, CFP e outros conselhos de classe)",
+    !! cod_categoria == "3"~"Representantes de associação, fórum ou coletivo de trabalhadoras/es",
+    !! cod_categoria == "4"~"As/Os próprias/os trabalhadoras/es do SUAS, sem vinculação a nenhum coletivo",
+    !! cod_categoria == "5"~"Outros",
+    !! cod_categoria == "6"~"Este Conselho não possui representantes de trabalhadoras/es")
+                         
+  df %>%
+    select(!! q) %>%
+    filter(!is.na(!! q)) %>%
+    group_by(!! q) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    filter(!! q == "Sim") %>%
+    mutate("Categoria" = categoria, "Ano" = !! ano)
+}
+```
+
+```{r fig-trab_rep, fig.cap = "Percentual de Conselhos Estaduais de Assistência Social segundo presença de categorias de representação de trabalhadoras/es - Brasil, 2018 a 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+# #| fig-height: 5.5
+
+ tabela <- f_rep_trab(cest_2018,q_69_1,"2018","1") %>%
+  bind_rows(f_rep_trab(cest_2018,q_69_2,"2018","2")) %>%
+  bind_rows(f_rep_trab(cest_2018,q_69_3,"2018","3")) %>%
+  bind_rows(f_rep_trab(cest_2018,q_69_4,"2018","4")) %>%
+  bind_rows(f_rep_trab(cest_2018,q_69_99,"2018","5")) %>%
+  bind_rows(f_rep_trab(cest_2018,q_69_0,"2018","6")) %>%
+  
+#  bind_rows(f_rep_trab(cest_2019,q65_1,"2019","1")) %>%
+#  bind_rows(f_rep_trab(cest_2019,q65_2,"2019","2")) %>%
+#  bind_rows(f_rep_trab(cest_2019,q65_3,"2019","3")) %>%
+#  bind_rows(f_rep_trab(cest_2019,q65_4,"2019","4")) %>%
+#  bind_rows(f_rep_trab(cest_2019,q65_99,"2019","5")) %>%
+#  bind_rows(f_rep_trab(cest_2019,q65_0,"2019","6")) %>%
+ 
+  bind_rows(f_rep_trab(cest_2020,q79_1,"2020","1")) %>%
+  bind_rows(f_rep_trab(cest_2020,q79_2,"2020","2")) %>%
+  bind_rows(f_rep_trab(cest_2020,q79_3,"2020","3")) %>%
+  bind_rows(f_rep_trab(cest_2020,q79_4,"2020","4")) %>%
+  bind_rows(f_rep_trab(cest_2020,q79_99,"2020","5")) %>%
+  bind_rows(f_rep_trab(cest_2020,q79_0,"2020","6")) %>%
+  
+#  bind_rows(f_rep_trab(cest_2021,q79_1,"2021","1")) %>%
+#  bind_rows(f_rep_trab(cest_2021,q79_2,"2021","2")) %>%
+#  bind_rows(f_rep_trab(cest_2021,q79_3,"2021","3")) %>%
+#  bind_rows(f_rep_trab(cest_2021,q79_4,"2021","4")) %>%
+#  bind_rows(f_rep_trab(cest_2021,q79_99,"2021","5")) %>%
+#  bind_rows(f_rep_trab(cest_2021,q79_0,"2021","6")) %>%
+ 
+  bind_rows(f_rep_trab(cest_2022,q79_1,"2022","1")) %>%
+  bind_rows(f_rep_trab(cest_2022,q79_2,"2022","2")) %>%
+  bind_rows(f_rep_trab(cest_2022,q79_3,"2022","3")) %>%
+  bind_rows(f_rep_trab(cest_2022,q79_4,"2022","4")) %>%
+  bind_rows(f_rep_trab(cest_2022,q79_99,"2022","5")) %>%
+  bind_rows(f_rep_trab(cest_2022,q79_0,"2022","6")) %>%
+  
+  bind_rows(f_rep_trab(cest_2023,q66_1,"2023","1")) %>%
+  bind_rows(f_rep_trab(cest_2023,q66_2,"2023","2")) %>%
+  bind_rows(f_rep_trab(cest_2023,q66_3,"2023","3")) %>%
+  bind_rows(f_rep_trab(cest_2023,q66_4,"2023","4")) %>%
+  bind_rows(f_rep_trab(cest_2023,q66_99,"2023","5")) %>%
+  bind_rows(f_rep_trab(cest_2023,q66_0,"2023","6")) %>%
+  
+  bind_rows(f_rep_trab(cest_2024,q71_1,"2024","1")) %>%
+  bind_rows(f_rep_trab(cest_2024,q71_2,"2024","2")) %>%
+  bind_rows(f_rep_trab(cest_2024,q71_3,"2024","3")) %>%
+  bind_rows(f_rep_trab(cest_2024,q71_4,"2024","4")) %>%
+  bind_rows(f_rep_trab(cest_2024,q71_99,"2024","5")) %>%
+  bind_rows(f_rep_trab(cest_2024,q71_0,"2024","6")) %>%
+  
+ 
+  f_completa_tabela(Categoria, Ano, Percentual) %>%
+
+  mutate(Categoria=str_wrap(Categoria,width=49))
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_percent_flip(Categoria, Percentual, Ano, 1)
+
+grafico
+```
+
+Já nos Conselhos Municipais, a categoria de representação mais presente é a das próprias trabalhadoras e dos próprios trabalhadores do SUAS, sem vinculação a coletivos ou entidades representativas, presente em 68% dos Conselhos em 2024, o que representa um aumento de um ponto percentual em relação a 2023. As demais categorias de representação estão presentes em percentuais significativamente menores de Conselhos, alcançando, no máximo, 24%, no caso das/os representantes de conselhos de classe profissional (CRESS, CFP e outros conselhos de classe), que constituem justamente a categoria mais presente nos Conselhos Estaduais (@fig-trab_cmun).
+
+Esse resultado evidencia diferenças importantes na organização da representação das trabalhadoras e dos trabalhadores entre as esferas estadual e municipal, sendo os Conselhos Municipais mais marcados pela participação direta de trabalhadoras e trabalhadores do SUAS, enquanto os Conselhos Estaduais apresentam maior presença de entidades representativas de caráter profissional.
+
+```{r fig-trab_cmun, fig.cap = "Percentual de Conselhos Municipais de Assistência Social segundo presença de categorias de representação de trabalhadoras/es - Brasil, 2018 a 2024", fig.footer = "Fonte: MDS, Censo SUAS."}
+# #| fig-height: 6
+
+tabela <- f_rep_trab(cmun_2018,q_69_1,"2018","1") %>%
+  bind_rows(f_rep_trab(cmun_2018,q_69_2,"2018","2")) %>%
+  bind_rows(f_rep_trab(cmun_2018,q_69_3,"2018","3")) %>%
+  bind_rows(f_rep_trab(cmun_2018,q_69_4,"2018","4")) %>%
+  bind_rows(f_rep_trab(cmun_2018,q_69_99,"2018","5")) %>%
+  bind_rows(f_rep_trab(cmun_2018,q_69_0,"2018","6")) %>%
+  
+#  bind_rows(f_rep_trab(cmun_2019,q65_1,"2019","1")) %>%
+#  bind_rows(f_rep_trab(cmun_2019,q65_2,"2019","2")) %>%
+#  bind_rows(f_rep_trab(cmun_2019,q65_3,"2019","3")) %>%
+#  bind_rows(f_rep_trab(cmun_2019,q65_4,"2019","4")) %>%
+#  bind_rows(f_rep_trab(cmun_2019,q65_99,"2019","5")) %>%
+#  bind_rows(f_rep_trab(cmun_2019,q65_0,"2019","6")) %>%
+
+  bind_rows(f_rep_trab(cmun_2020,q79_1,"2020","1")) %>%
+  bind_rows(f_rep_trab(cmun_2020,q79_2,"2020","2")) %>%
+  bind_rows(f_rep_trab(cmun_2020,q79_3,"2020","3")) %>%
+  bind_rows(f_rep_trab(cmun_2020,q79_4,"2020","4")) %>%
+  bind_rows(f_rep_trab(cmun_2020,q79_99,"2020","5")) %>%
+  bind_rows(f_rep_trab(cmun_2020,q79_0,"2020","6")) %>%
+   
+#  bind_rows(f_rep_trab(cmun_2021,q79_1,"2021","1")) %>%
+#  bind_rows(f_rep_trab(cmun_2021,q79_2,"2021","2")) %>%
+#  bind_rows(f_rep_trab(cmun_2021,q79_3,"2021","3")) %>%
+#  bind_rows(f_rep_trab(cmun_2021,q79_4,"2021","4")) %>%
+#  bind_rows(f_rep_trab(cmun_2021,q79_99,"2021","5")) %>%
+#  bind_rows(f_rep_trab(cmun_2021,q79_0,"2021","6")) %>%
+  
+  bind_rows(f_rep_trab(cmun_2022,q79_1,"2022","1")) %>%
+  bind_rows(f_rep_trab(cmun_2022,q79_2,"2022","2")) %>%
+  bind_rows(f_rep_trab(cmun_2022,q79_3,"2022","3")) %>%
+  bind_rows(f_rep_trab(cmun_2022,q79_4,"2022","4")) %>%
+  bind_rows(f_rep_trab(cmun_2022,q79_99,"2022","5")) %>%
+  bind_rows(f_rep_trab(cmun_2022,q79_0,"2022","6")) %>%
+ 
+  bind_rows(f_rep_trab(cmun_2023,q66_1,"2023","1")) %>%
+  bind_rows(f_rep_trab(cmun_2023,q66_2,"2023","2")) %>%
+  bind_rows(f_rep_trab(cmun_2023,q66_3,"2023","3")) %>%
+  bind_rows(f_rep_trab(cmun_2023,q66_4,"2023","4")) %>%
+  bind_rows(f_rep_trab(cmun_2023,q66_99,"2023","5")) %>%
+  bind_rows(f_rep_trab(cmun_2023,q66_0,"2023","6")) %>%
+  
+  bind_rows(f_rep_trab(cmun_2024,q71_1,"2024","1")) %>%
+  bind_rows(f_rep_trab(cmun_2024,q71_2,"2024","2")) %>%
+  bind_rows(f_rep_trab(cmun_2024,q71_3,"2024","3")) %>%
+  bind_rows(f_rep_trab(cmun_2024,q71_4,"2024","4")) %>%
+  bind_rows(f_rep_trab(cmun_2024,q71_99,"2024","5")) %>%
+  bind_rows(f_rep_trab(cmun_2024,q71_0,"2024","6")) %>%
+  
+ 
+  mutate(Categoria=str_wrap(Categoria,width=49))
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_percent_flip(Categoria, Percentual, Ano, 1)
+
+grafico
+```
+
+<!-- ## Considerações Finais -->
+
+<!-- O Controle Social no SUAS tem importante papel na gestão democrática e desenvolvimento de cidadania ativa na agenda da política de Assistência Social. Destaca-se para este capítulo importantes avanços nas prerrogativas legais, a saber das resoluções CNAS/MDS nº 99, DE 4 de Abril de 2023 e nº 100, de 20 de abril de 2023. Estas resoluções versam sobre aspectos de funcionamento dos conselhos, bem como participação, em especial de usuários. Os dados mostram que em relação a estrutura física, 100% dos conselhos estaduais possuem sede e local específico para funcionamento dos conselhos, no âmbito do controle municipal, os registros são de 58% com sede e local específicos para funcionamento. As secretárias executivas também se configuram em um papel essencial para funcionamento dos conselhos, no âmbito dos conselhos estaduais destaca-se que 92% possuem este profissional de forma exclusiva. Esse dado teve redução a partir de 2017 na qual dispunha de 100% dos conselhos estaduais com esse profissional. Para os municípios, 82% possuem secretarias executivas. Para os municípios, foram analisados a presença destes profissionais de forma exclusiva ou não, haja vista demarcação da resolução para pequenos municípios (Pequenos Portes I e II). Sobre a dinâmica de funcionamento, 96,2% dos conselhos estaduais realizaram no último ano, acima de 9 reuniões e, os conselhos municipais 58% dos conselhos realizaram acima de 9 reuniões no ano da apuração do Censo SUAS 2022. No tocante a recursos do IGD Bolsa Família e SUAS para controle social, historicamente este valor não é repassado em 100% dos conselhos, na escala de 10 anos (2012 a 2022), apenas 4 anos foram sinalizados por 100% dos conselhos estaduais enquanto recebimento deste recurso para funcionamento do controle social. No âmbito dos conselhos municipais, nos últimos 10 anos, não há histórico de 100% dos conselhos municipais receberem este recurso. Destaca-se que em 2022, 82% dos CMAS sinalizaram utilizar destes recursos para controle social. Em referência ao controle social do Programa Bolsa Família pelos conselhos, destaca-se que os CEAS informam que 88% possuem esta instancia e 91% dos conselhos municipais. Debates sobre o planejamento da Política de Assistência Social devem fazer parte das reuniões, 65% dos conselhos estaduais informam possuir esses dados. Em relação aos conselhos municipais, 82% informam debater. A proposta orçamentária também deve ser deliberada pelo controle social, entretanto, 69% dos CEAS e 74% dos CMAS informam deliberar sobre este assunto. Em relação a deliberação referente a oferta de Benefícios Eventuais, a oferta é baixa, com 65% dos CEAS no último ano, e os conselhos municipais, observa-se um avanço histórico nos CMAS. A representação e representatividade se destaca como um tema importante, para esta publicação, elencamos informações sobre as composições de usuários e de trabalhadoras/es dos conselhos estaduais e municipais. -->
+
+```{r fig-pub_cmas, fig.cap = "Percentual de conselhos municipais que publicam as resoluções em diário oficial", fig.footer = "Fonte: MDS, Censo SUAS", eval=FALSE}
+
+pub_cmas  = function(df, q, ano){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+
+  df %>%
+    select("Nível" = !! q) %>%
+    filter(!is.na(Nível)) %>%
+    mutate(Nível = factor(Nível, levels = c("A minoria das deliberações/resoluções é publicada",
+                                            "A maioria das deliberações/resoluções é publicada",
+                                            "Nenhuma das deliberações/resoluções é publicada",
+                                            "A metade das deliberações/resoluções é publicada",
+                                            "Todas as deliberações/resoluções são publicadas"))) %>%
+    group_by(Nível) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    mutate("Categoria" = !! ano)
+}
+
+grafico <- pub_cmas(cmun_2017, q36, "2017") %>%
+#  bind_rows(pub_cmas(ge_2013, q1, "2013")) %>%
+#  bind_rows(pub_cmas(ge_2014, q1, "2014")) %>%
+#  bind_rows(pub_cmas(ge_2015, q1, "2015")) %>%
+#  bind_rows(pub_cmas(ge_2016, q1, "2016")) %>%
+#  bind_rows(pub_cmas(ge_2017, q36, "2017")) %>%
+  bind_rows(pub_cmas(cmun_2018, q_29,"2018")) %>%
+  bind_rows(pub_cmas(cmun_2019, q29, "2019")) %>%
+  bind_rows(pub_cmas(cmun_2020, q27, "2020")) %>%
+  bind_rows(pub_cmas(cmun_2021, q27, "2021")) %>%
+  bind_rows(pub_cmas(cmun_2022, q27, "2022")) %>%
+  bind_rows(pub_cmas(cmun_2023, q24, "2023")) %>%
+   bind_rows(pub_cmas(cmun_2024, q26, "2024")) %>%
+
+  # fazer para anos anteriores
+
+  f_grafico_col_stack_percent(Categoria, Percentual, Nível, 3)
+
+grafico
+```
+
+```{r ,eval=FALSE}
+
+#falta colocar as variaveis dos questionários CEAS
+
+grafico <- f_sim(cest_2012, q29, "2012") %>%
+  #bind_rows(f_sim(cest_2013, q, "2013")) %>%
+  #bind_rows(f_sim(cest_2014, q40, "2014")) %>%
+  #bind_rows(f_sim(cest_2015, q38, "2015")) %>%
+  #bind_rows(f_sim(cest_2016, q31, "2016")) %>%
+  #bind_rows(f_sim(cest_2017, q44, "2017")) %>%
+  #bind_rows(f_sim(cest_2018, q_39, "2018")) %>%
+  #bind_rows(f_sim(cest_2019, q37, "2019")) %>%
+  #bind_rows(f_sim(cest_2020, q37, "2020")) %>%
+  #bind_rows(f_sim(cest_2021, q37, "2021")) %>%
+   bind_rows(f_sim(cest_2022, q34, "2022")) %>%
+   bind_rows(f_sim(cest_2023, q34, "2023")) %>%
+  
+  f_grafico_col_percent(Categoria, Percentual)
+
+grafico
+```
+
+```{r fig-cmun_usu, fig.cap = "Principais estratégias dos conselhos estaduais de comunicação com usuário", fig.footer = "Fonte: MDS, Censo SUAS.", eval=FALSE}
+
+cmun_usu= function(df, q, ano, cod_categoria){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+  cod_categoria <- quo_name(cod_categoria)
+
+#2020
+  categoria <- case_when(!! cod_categoria == "1"~"Não há mecanismos de comunicação",
+                         !! cod_categoria == "2"~"O Conselho disponibiliza contatos (e-mail/ telefone/whatsapp) para o público",
+                         !! cod_categoria == "3"~"O Conselho tem página nas redes sociais (Facebook, blog etc)",
+                         !! cod_categoria == "4"~"O Conselho tem canal de recebimento de denúncias",
+                         !! cod_categoria == "5"~"O Conselho convida usuárias/os, além das/os conselheiras/os, para a participação nas reuniões plenárias",
+                         !! cod_categoria == "6"~"O Conselho divulga ações e temas discutidos pelo Conselho nos equipamentos da Assistência Social",
+                         !! cod_categoria == "7"~"Outros")
+
+
+  df %>%
+    select(!! q) %>%
+    filter(!is.na(!! q)) %>%
+    group_by(!! q) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    filter(!! q == "Sim") %>%
+    mutate("Categoria" = categoria, "Ano" = !! ano)
+}
+
+ tabela <- cmun_usu(cmun_2022,q28_0,"2022","1") %>%
+  # bind_rows(trab_rep(cest_2020,q79_2,"2020","2")) %>%
+  # bind_rows(trab_rep(cest_2020,q79_3,"2020","3")) %>%
+  # bind_rows(trab_rep(cest_2020,q79_4,"2020","4")) %>%
+  # bind_rows(trab_rep(cest_2020,q79_99,"2020","5")) %>%
+  # bind_rows(trab_rep(cest_2020,q79_0,"2020","6")) %>%
+  # bind_rows(trab_rep(cest_2020,q79_99_1,"2020","7")) %>%
+
+  # bind_rows(trab_rep(cest_2021,q79_1,"2021","1")) %>%
+  # bind_rows(trab_rep(cest_2021,q79_2,"2021","2")) %>%
+  # bind_rows(trab_rep(cest_2021,q79_3,"2021","3")) %>%
+  # bind_rows(trab_rep(cest_2021,q79_4,"2021","4")) %>%
+  # bind_rows(trab_rep(cest_2021,q79_99,"2021","5")) %>%
+  # bind_rows(trab_rep(cest_2021,q79_0,"2021","6")) %>%
+  # bind_rows(trab_rep(cest_2021,q79_99_1,"2021","7")) %>%
+
+  #bind_rows(trab_rep(cest_2022,q28_0,"2022","1")) %>%
+  bind_rows(cmun_usu(cmun_2022,q28_1,"2022","2")) %>%
+  bind_rows(cmun_usu(cmun_2022,q28_2,"2022","3")) %>%
+  bind_rows(cmun_usu(cmun_2022,q28_3,"2022","4")) %>%
+  bind_rows(cmun_usu(cmun_2022,q28_4,"2022","5")) %>%
+  bind_rows(cmun_usu(cmun_2022,q28_5,"2022","6")) %>%
+  bind_rows(cmun_usu(cmun_2022,q28_99,"2022","7")) %>%
+
+
+  ungroup() %>%
+  mutate(Categoria=str_wrap(Categoria,width=51))
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_percent_flip(Categoria, Percentual, Ano, 1)
+
+grafico
+```
+
+```{r fig-ceas_usu, fig.cap = "Principais estratégias dos conselhos estaduais de comunicação com usuário", fig.footer = "Fonte: MDS, Censo SUAS.", eval=FALSE}
+
+ceas_usu= function(df, q, ano, cod_categoria){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+  cod_categoria <- quo_name(cod_categoria)
+
+#2020
+  categoria <- case_when(!! cod_categoria == "1"~"Não há mecanismos de comunicação",
+                         !! cod_categoria == "2"~"O Conselho disponibiliza contatos (e-mail/ telefone/whatsapp) para o público",
+                         !! cod_categoria == "3"~"O Conselho tem página nas redes sociais (Facebook, blog etc)",
+                         !! cod_categoria == "4"~"O Conselho tem canal de recebimento de denúncias",
+                         !! cod_categoria == "5"~"O Conselho convida usuárias/os, além das/os conselheiras/os, para a participação nas reuniões plenárias",
+                         !! cod_categoria == "6"~"O Conselho divulga ações e temas discutidos pelo Conselho nos equipamentos da Assistência Social",
+                         !! cod_categoria == "7"~"Outros")
+
+
+  df %>%
+    select(!! q) %>%
+    filter(!is.na(!! q)) %>%
+    group_by(!! q) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    filter(!! q == "Sim") %>%
+    mutate("Categoria" = categoria, "Ano" = !! ano)
+}
+
+ tabela <- ceas_usu(cest_2022,q28_0,"2022","1") %>%
+  # bind_rows(trab_rep(cest_2020,q79_2,"2020","2")) %>%
+  # bind_rows(trab_rep(cest_2020,q79_3,"2020","3")) %>%
+  # bind_rows(trab_rep(cest_2020,q79_4,"2020","4")) %>%
+  # bind_rows(trab_rep(cest_2020,q79_99,"2020","5")) %>%
+  # bind_rows(trab_rep(cest_2020,q79_0,"2020","6")) %>%
+  # bind_rows(trab_rep(cest_2020,q79_99_1,"2020","7")) %>%
+
+  # bind_rows(trab_rep(cest_2021,q79_1,"2021","1")) %>%
+  # bind_rows(trab_rep(cest_2021,q79_2,"2021","2")) %>%
+  # bind_rows(trab_rep(cest_2021,q79_3,"2021","3")) %>%
+  # bind_rows(trab_rep(cest_2021,q79_4,"2021","4")) %>%
+  # bind_rows(trab_rep(cest_2021,q79_99,"2021","5")) %>%
+  # bind_rows(trab_rep(cest_2021,q79_0,"2021","6")) %>%
+  # bind_rows(trab_rep(cest_2021,q79_99_1,"2021","7")) %>%
+
+  #bind_rows(trab_rep(cest_2022,q28_0,"2022","1")) %>%
+  bind_rows(ceas_usu(cest_2022,q28_1,"2022","2")) %>%
+  bind_rows(ceas_usu(cest_2022,q28_2,"2022","3")) %>%
+  bind_rows(ceas_usu(cest_2022,q28_3,"2022","4")) %>%
+  bind_rows(ceas_usu(cest_2022,q28_4,"2022","5")) %>%
+  bind_rows(ceas_usu(cest_2022,q28_5,"2022","6")) %>%
+  bind_rows(ceas_usu(cest_2022,q28_99,"2022","7")) %>%
+
+  ungroup() %>%
+  mutate(Categoria=str_wrap(Categoria,width=51))
+
+ordenado<-tabela %>%
+  filter(Ano == ano_atual) %>%
+  arrange(Percentual) %>%
+  pull(Categoria)
+
+grafico<-tabela %>%
+  mutate(Categoria = factor(Categoria, levels = ordenado)) %>%
+  f_grafico_col_percent_flip(Categoria, Percentual, Ano, 1)
+
+grafico
+```
+
+```{r fig-idcras, fig.cap = "Indicador de Desenvolvimento do CRAS",eval=FALSE}
+#| fig-height: 33
+#| fig-width: 16
+
+grafico <- f_media_regiao_2_grupos(idcras_2014, `IDCRAS 2014sintético`, IBGE, "ID CRAS", "2014") %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2014, `Dimensão Estrutura Física`, IBGE, "Estrutura Física", "2014")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2014, `Dimensão Recursos Humanos`, IBGE, "Recursos Humanos", "2014")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2014, `Dimensão Serviços & Benefícios`, IBGE, "Serviços & Benefícios", "2014")) %>%
+
+  bind_rows(f_media_regiao_2_grupos(idcras_2015, `IDCRAS 2015 sintético`, IBGE, "ID CRAS", "2015")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2015, `Dimensão Estrutura Física`, IBGE, "Estrutura Física", "2015")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2015, `Dimensão Recursos Humanos`, IBGE, "Recursos Humanos", "2015")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2015, `Dimensão Serviços & Benefícios`, IBGE, "Serviços & Benefícios", "2015")) %>%
+
+  bind_rows(f_media_regiao_2_grupos(idcras_2016, `IDCRAS 2016sintético`, IBGE, "ID CRAS", "2016")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2016, `Dimensão Estrutura Física`, IBGE, "Estrutura Física", "2016")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2016, `Dimensão Recursos Humanos`, IBGE, "Recursos Humanos", "2016")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2016, `Dimensão Serviços & Benefícios`, IBGE, "Serviços & Benefícios", "2016")) %>%
+
+  bind_rows(f_media_regiao_2_grupos(idcras_2017, IDCRAS, Região, "ID CRAS", "2017")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2017, `Estrutura Física`, Região, "Estrutura Física", "2017")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2017, `Recursos Humanos`, Região, "Recursos Humanos", "2017")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2017, `Serviços `, Região, "Serviços & Benefícios", "2017")) %>%
+
+  bind_rows(f_media_regiao_2_grupos(idcras_2018, IDCRAS, Região, "ID CRAS", "2018")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2018, `Estrutura Física`, Região, "Estrutura Física", "2018")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2018, `Recursos Humanos`, Região, "Recursos Humanos", "2018")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2018, `Serviços `, Região, "Serviços & Benefícios", "2018")) %>%
+
+  bind_rows(f_media_regiao_2_grupos(idcras_2019, IDCRAS, Região, "ID CRAS", "2019")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2019, `Estrutura Física`, Região, "Estrutura Física", "2019")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2019, `Recursos Humanos`, Região, "Recursos Humanos", "2019")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2019, `Serviços `, Região, "Serviços & Benefícios", "2019")) %>%
+
+  bind_rows(f_media_regiao_2_grupos(idcras_2020, IDCRAS, Região, "ID CRAS", "2020")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2020, `Estrutura Física`, Região, "Estrutura Física", "2020")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2020, `Recursos Humanos`, Região, "Recursos Humanos", "2020")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2020, `Serviços `, Região, "Serviços & Benefícios", "2020")) %>%
+
+  bind_rows(f_media_regiao_2_grupos(idcras_2021, IDCRAS, Região, "ID CRAS", "2021")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2021, `Estrutura Física`, Região, "Estrutura Física", "2021")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2021, `Recursos Humanos`, Região, "Recursos Humanos", "2021")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2021, `Serviços `, Região, "Serviços & Benefícios", "2021")) %>%
+
+  bind_rows(f_media_regiao_2_grupos(idcras_2022, IDCRAS, Região, "ID CRAS", "2022")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2022, `Estrutura Física`, Região, "Estrutura Física", "2022")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2022, `Recursos Humanos`, Região, "Recursos Humanos", "2022")) %>%
+  bind_rows(f_media_regiao_2_grupos(idcras_2022, `Serviços `, Região, "Serviços & Benefícios", "2022")) %>%
+
+  mutate(Grupo1 = factor(Grupo1, levels = c("Estrutura Física",
+                                          "Recursos Humanos",
+                                          "Serviços & Benefícios",
+                                          "ID CRAS"))) %>%
+
+  f_grafico_col_numero_flip_3_groups(Região, Grupo2, m, Grupo1)
+
+grafico
+```
+
+```{r fig-idcras_fis, fig.cap = "Indicador de Desenvolvimento do CRAS",eval=FALSE}
+
+grafico <- f_quantitativo_niveis(idcras_2022, `Estrutura Física`, "Estrutura Física", niveis_ID) %>%
+  bind_rows(f_quantitativo_niveis(idcras_2022, `Recursos Humanos`, "Recursos Humanos", niveis_ID)) %>%
+  bind_rows(f_quantitativo_niveis(idcras_2022, `Serviços `, "Serviços & Benefícios", niveis_ID)) %>%
+
+  mutate(Eixo_X = factor(Eixo_X, levels = c("Estrutura Física",
+                                            "Recursos Humanos",
+                                            "Serviços & Benefícios"))) %>%
+  f_grafico_col_group_numero(Eixo_X, n, Grupo, 1)
+
+grafico
+```
+
+```{r fig-idcreas, fig.cap = "Indicador de Desenvolvimento do CREAS",eval=FALSE}
+
+grafico <- f_grupo_media(idcreas_2014, `IDCREAS sintético`, "ID CREAS", "2014") %>%
+  bind_rows(f_grupo_media(idcreas_2014, `Dimensão Estrutura Física`, "Estrutura Física", "2014")) %>%
+  bind_rows(f_grupo_media(idcreas_2014, `Dimensão Recursos Humanos`, "Recursos Humanos", "2014")) %>%
+  bind_rows(f_grupo_media(idcreas_2014, `Dimensão Serviços`, "Serviços & Benefícios", "2014")) %>%
+
+  bind_rows(f_grupo_media(idcreas_2015, `IDCREAS sintético`, "ID CREAS", "2015")) %>%
+  bind_rows(f_grupo_media(idcreas_2015, `Dimensão Estrutura Física`, "Estrutura Física", "2015")) %>%
+  bind_rows(f_grupo_media(idcreas_2015, `Dimensão Recursos Humanos`, "Recursos Humanos", "2015")) %>%
+  bind_rows(f_grupo_media(idcreas_2015, `Dimensão Serviços`, "Serviços & Benefícios", "2015")) %>%
+
+  bind_rows(f_grupo_media(idcreas_2016, `IDCREAS 2016`, "ID CREAS", "2016")) %>%
+  bind_rows(f_grupo_media(idcreas_2016, `Dimensão Estrutura Física`, "Estrutura Física", "2016")) %>%
+  bind_rows(f_grupo_media(idcreas_2016, `Dimensão Recursos Humanos`, "Recursos Humanos", "2016")) %>%
+  bind_rows(f_grupo_media(idcreas_2016, `Dimensão Serviços`, "Serviços & Benefícios", "2016")) %>%
+
+  bind_rows(f_grupo_media(idcreas_2017, IDCREAS, "ID CREAS", "2017")) %>%
+  bind_rows(f_grupo_media(idcreas_2017, `Estrutura Física`, "Estrutura Física", "2017")) %>%
+  bind_rows(f_grupo_media(idcreas_2017, `Recursos Humanos`, "Recursos Humanos", "2017")) %>%
+  bind_rows(f_grupo_media(idcreas_2017, `Serviços `, "Serviços & Benefícios", "2017")) %>%
+
+  bind_rows(f_grupo_media(idcreas_2018, ID_CREAS, "ID CREAS", "2018")) %>%
+  bind_rows(f_grupo_media(idcreas_2018, EF, "Estrutura Física", "2018")) %>%
+  bind_rows(f_grupo_media(idcreas_2018, `RH`, "Recursos Humanos", "2018")) %>%
+  bind_rows(f_grupo_media(idcreas_2018, `SERV`, "Serviços & Benefícios", "2018")) %>%
+
+  bind_rows(f_grupo_media(idcreas_2019, ID_CREAS, "ID CREAS", "2019")) %>%
+  bind_rows(f_grupo_media(idcreas_2019, `EF`, "Estrutura Física", "2019")) %>%
+  bind_rows(f_grupo_media(idcreas_2019, `RH`, "Recursos Humanos", "2019")) %>%
+  bind_rows(f_grupo_media(idcreas_2019, `SERV`, "Serviços & Benefícios", "2019")) %>%
+
+  bind_rows(f_grupo_media(idcreas_2020, ID_CREAS, "ID CREAS", "2020")) %>%
+  bind_rows(f_grupo_media(idcreas_2020, `EF`, "Estrutura Física", "2020")) %>%
+  bind_rows(f_grupo_media(idcreas_2020, `RH`, "Recursos Humanos", "2020")) %>%
+  bind_rows(f_grupo_media(idcreas_2020, `SERV`, "Serviços & Benefícios", "2020")) %>%
+
+  bind_rows(f_grupo_media(idcreas_2021, ID_CREAS, "ID CREAS", "2021")) %>%
+  bind_rows(f_grupo_media(idcreas_2021, `EF`, "Estrutura Física", "2021")) %>%
+  bind_rows(f_grupo_media(idcreas_2021, `RH`, "Recursos Humanos", "2021")) %>%
+  bind_rows(f_grupo_media(idcreas_2021, `SERV`, "Serviços & Benefícios", "2021")) %>%
+
+  bind_rows(f_grupo_media(idcreas_2022, idcreas, "ID CREAS", "2022")) %>%
+  bind_rows(f_grupo_media(idcreas_2022, `Estrutura Física`, "Estrutura Física", "2022")) %>%
+  bind_rows(f_grupo_media(idcreas_2022, `Recursos Humanos`, "Recursos Humanos", "2022")) %>%
+  bind_rows(f_grupo_media(idcreas_2022, `Serviços `, "Serviços & Benefícios", "2022")) %>%
+
+  mutate(Grupo = factor(Grupo, levels = c("Estrutura Física",
+                                          "Recursos Humanos",
+                                          "Serviços & Benefícios",
+                                          "ID CREAS"))) %>%
+
+  f_grafico_col_group_numero(Eixo_X, m, Grupo, 1)
+
+grafico
+```
+
+```{r fig-idcreas_est, fig.cap = "Indicador de Desenvolvimento do CREAS",eval=FALSE}
+
+
+grafico <- f_quantitativo_niveis(idcreas_2022, `Estrutura Física`, "Estrutura Física", niveis_ID) %>%
+  bind_rows(f_quantitativo_niveis(idcreas_2022, `Recursos Humanos`, "Recursos Humanos", niveis_ID)) %>%
+  bind_rows(f_quantitativo_niveis(idcreas_2022, `Serviços `, "Serviços & Benefícios", niveis_ID)) %>%
+
+  mutate(Eixo_X = factor(Eixo_X, levels = c("Estrutura Física",
+                                            "Recursos Humanos",
+                                            "Serviços & Benefícios"))) %>%
+
+  f_grafico_col_group_numero(Eixo_X, n, Grupo, 1)
+
+grafico
+```
+
+```{r fig-idconselho, fig.cap = "Indicador de Desenvolvimento dos Conselhos",eval=FALSE}
+
+grafico <- f_grupo_media(idconselho_2014, IDConselho, "ID Conselho", "2014") %>%
+  bind_rows(f_grupo_media(idconselho_2014, `Estrutura Administrativa`, "Estrutura Administrativa", "2014")) %>%
+  bind_rows(f_grupo_media(idconselho_2014, `Dinâmica de Funcionamento`, "Dinâmica de Funcionamento", "2014")) %>%
+  bind_rows(f_grupo_media(idconselho_2014, `Composição do Conselho`, "Composição do Conselho", "2014")) %>%
+
+  bind_rows(f_grupo_media(idconselho_2015, `IDConselho - 2015`, "ID Conselho", "2015")) %>%
+  bind_rows(f_grupo_media(idconselho_2015, `Estrutura Administrativa`, "Estrutura Administrativa", "2015")) %>%
+  bind_rows(f_grupo_media(idconselho_2015, `Dinâmica de Funcionamento`, "Dinâmica de Funcionamento", "2015")) %>%
+  bind_rows(f_grupo_media(idconselho_2015, `Composição do Conselho`, "Composição do Conselho", "2015")) %>%
+
+  bind_rows(f_grupo_media(idconselho_2016, IDConselho, "ID Conselho", "2016")) %>%
+  bind_rows(f_grupo_media(idconselho_2016, `Estrutura Administrativa`, "Estrutura Administrativa", "2016")) %>%
+  bind_rows(f_grupo_media(idconselho_2016, `Dinâmica de Funcionamento`, "Dinâmica de Funcionamento", "2016")) %>%
+  bind_rows(f_grupo_media(idconselho_2016, `Composição do Conselho`, "Composição do Conselho", "2016")) %>%
+
+  bind_rows(f_grupo_media(idconselho_2017, IDConselho, "ID Conselho", "2017")) %>%
+  bind_rows(f_grupo_media(idconselho_2017, `Estrutura Administrativa`, "Estrutura Administrativa", "2017")) %>%
+  bind_rows(f_grupo_media(idconselho_2017, `Dinâmica de Funcionamento`, "Dinâmica de Funcionamento", "2017")) %>%
+  bind_rows(f_grupo_media(idconselho_2017, `Composição do Conselho`, "Composição do Conselho", "2017")) %>%
+
+  bind_rows(f_grupo_media(idconselho_2018, IDConselho, "ID Conselho", "2018")) %>%
+  bind_rows(f_grupo_media(idconselho_2018, `Estrutura Administrativa`, "Estrutura Administrativa", "2018")) %>%
+  bind_rows(f_grupo_media(idconselho_2018, `Dinâmica de Funcionamento`, "Dinâmica de Funcionamento", "2018")) %>%
+  bind_rows(f_grupo_media(idconselho_2018, `Composição do Conselho`, "Composição do Conselho", "2018")) %>%
+
+  bind_rows(f_grupo_media(idconselho_2019, IDConselho, "ID Conselho", "2019")) %>%
+  bind_rows(f_grupo_media(idconselho_2019, `Estrutura Administrativa`, "Estrutura Administrativa", "2019")) %>%
+  bind_rows(f_grupo_media(idconselho_2019, `Dinâmica de Funcionamento`, "Dinâmica de Funcionamento", "2019")) %>%
+  bind_rows(f_grupo_media(idconselho_2019, `Composição do Conselho`, "Composição do Conselho", "2019")) %>%
+
+  bind_rows(f_grupo_media(idconselho_2020, IDConselho, "ID Conselho", "2020")) %>%
+  bind_rows(f_grupo_media(idconselho_2020, `Estrutura Administrativa`, "Estrutura Administrativa", "2020")) %>%
+  bind_rows(f_grupo_media(idconselho_2020, `Dinâmica de Funcionamento`, "Dinâmica de Funcionamento", "2020")) %>%
+  bind_rows(f_grupo_media(idconselho_2020, `Composição do Conselho`, "Composição do Conselho", "2020")) %>%
+
+  bind_rows(f_grupo_media(idconselho_2021, IDConselho, "ID Conselho", "2021")) %>%
+  bind_rows(f_grupo_media(idconselho_2021, `Estrutura Administrativa`, "Estrutura Administrativa", "2021")) %>%
+  bind_rows(f_grupo_media(idconselho_2021, `Dinâmica de Funcionamento`, "Dinâmica de Funcionamento", "2021")) %>%
+  bind_rows(f_grupo_media(idconselho_2021, `Composição do Conselho`, "Composição do Conselho", "2021")) %>%
+
+  bind_rows(f_grupo_media(idconselho_2022, IDConselho, "ID Conselho", "2022")) %>%
+  bind_rows(f_grupo_media(idconselho_2022, `Estrutura Administrativa`, "Estrutura Administrativa", "2022")) %>%
+  bind_rows(f_grupo_media(idconselho_2022, `Dinâmica de Funcionamento`, "Dinâmica de Funcionamento", "2022")) %>%
+  bind_rows(f_grupo_media(idconselho_2022, `Composição do Conselho`, "Composição do Conselho", "2022")) %>%
+
+  mutate(Grupo = factor(Grupo, levels = c("Estrutura Administrativa",
+                                          "Dinâmica de Funcionamento",
+                                          "Composição do Conselho",
+                                          "ID Conselho"))) %>%
+
+  f_grafico_col_group_numero(Eixo_X, m, Grupo, 2)
+
+grafico
+```
+
+```{r fig-idcon, fig.cap = "Indicador de Desenvolvimento do conselhos municpais por compsição",eval=FALSE}
+
+grafico <- f_quantitativo_niveis(idconselho_2022, `Estrutura Administrativa`, "Estrutura Administrativa", niveis_ID) %>%
+  bind_rows(f_quantitativo_niveis(idconselho_2022, `Dinâmica de Funcionamento`, "Dinâmica de Funcionamento", niveis_ID)) %>%
+  bind_rows(f_quantitativo_niveis(idconselho_2022, `Composição do Conselho`, "Composição do Conselho", niveis_ID)) %>%
+
+  mutate(Eixo_X = factor(Eixo_X, levels = c("Estrutura Administrativa",
+                                            "Dinâmica de Funcionamento",
+                                            "Composição do Conselho"))) %>%
+  f_grafico_col_group_numero(Eixo_X, n, Grupo, 1)
+
+grafico
+```
+
+```{r}
+idconselho  = function(df, q, ano){
+  q <- enquo(q)
+  ano <- quo_name(ano)
+
+  df %>%
+    filter(!is.na(!! q)) %>%
+    mutate(Nível = factor(!! q, levels = c(1, 2, 3, 4, 5)))%>%
+    select(Nível) %>%
+    group_by(Nível) %>%
+    summarise(n=n()) %>%
+    mutate(Percentual = n/sum(n)) %>%
+    mutate("Categoria" = !! ano)
+}
+```
+
+```{r fig-Id_per, fig.cap = "Indicador de Desenvolvimento do conselhos municpais por compsição, 2014 a 2022",eval=FALSE}
+
+grafico <- idconselho(idconselho_2014, `Estrutura Administrativa`, "2014") %>%
+   bind_rows(idconselho(idconselho_2015, `Estrutura Administrativa`, "2015")) %>%
+   bind_rows(idconselho(idconselho_2016, `Estrutura Administrativa`, "2016")) %>%
+   bind_rows(idconselho(idconselho_2017, `Estrutura Administrativa`, "2017")) %>%
+   bind_rows(idconselho(idconselho_2018, `Estrutura Administrativa`, "2018")) %>%
+   #bind_rows(idconselho(idconselho_2019, `Estrutura Administrativa`, "2019")) %>%
+   #bind_rows(idconselho(idconselho_2020, `Estrutura Administrativa`, "2020")) %>%
+   #bind_rows(idconselho(idconselho_2021, `Estrutura Administrativa`, "2021")) %>%
+    bind_rows(idconselho(idconselho_2022, `Estrutura Administrativa`, "2022")) %>%
+
+  f_grafico_col_stack_percent(Categoria, Percentual, Nível, 1)
+
+grafico
+```
+
+```{r fig-id_fun, fig.cap = "Indicador de Desenvolvimento do conselhos municpais - Dinamiza da funcionamento",eval=FALSE}
+
+grafico <- idconselho(idconselho_2014, `Dinâmica de Funcionamento`, "2014") %>%
+    bind_rows(idconselho(idconselho_2015, `Dinâmica de Funcionamento`, "2015")) %>%
+    bind_rows(idconselho(idconselho_2016, `Dinâmica de Funcionamento`, "2016")) %>%
+    bind_rows(idconselho(idconselho_2017, `Dinâmica de Funcionamento`, "2017")) %>%
+    bind_rows(idconselho(idconselho_2018, `Dinâmica de Funcionamento`, "2018")) %>%
+   #bind_rows(idconselho(idconselho_2019, `Dinâmica de Funcionamento`, "2019")) %>%
+   #bind_rows(idconselho(idconselho_2020, `Dinâmica de Funcionamento`, "2020")) %>%
+   #bind_rows(idconselho(idconselho_2021, `Dinâmica de Funcionamento`, "2021")) %>%
+    bind_rows(idconselho(idconselho_2022, `Dinâmica de Funcionamento`, "2022")) %>%
+
+  f_grafico_col_stack_percent(Categoria, Percentual, Nível, 1)
+
+grafico
+```
+
+```{r fig-idcom, fig.cap = "Indicador de Desenvolvimento do conselhos municpais composição",eval=FALSE}
+
+grafico <- idconselho(idconselho_2014, `Composição do Conselho`, "2014") %>%
+    bind_rows(idconselho(idconselho_2015, `Composição do Conselho`, "2015")) %>%
+    bind_rows(idconselho(idconselho_2016, `Composição do Conselho`, "2016")) %>%
+    bind_rows(idconselho(idconselho_2017, `Composição do Conselho`, "2017")) %>%
+    bind_rows(idconselho(idconselho_2018, `Composição do Conselho`, "2018")) %>%
+   #bind_rows(idconselho(idconselho_2019, `Composição do Conselho`, "2019")) %>%
+   #bind_rows(idconselho(idconselho_2020, `Composição do Conselho`, "2020")) %>%
+   #bind_rows(idconselho(idconselho_2021, `Composição do Conselho`, "2021")) %>%
+    bind_rows(idconselho(idconselho_2022, `Composição do Conselho`, "2022")) %>%
+
+  f_grafico_col_stack_percent(Categoria, Percentual, Nível, 1)
+
+grafico
+```
