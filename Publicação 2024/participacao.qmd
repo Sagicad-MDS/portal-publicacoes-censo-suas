@@ -1,9 +1,7 @@
 ```{r}
 source("_setup.R")
 source("_funcoes.R")
-source("../_municipios.R")
-source("../_cmun.R")
-source("../_cest.R")
+source("../_carregamento.R")
 ```
 
 # Participação e Controle Social no SUAS
