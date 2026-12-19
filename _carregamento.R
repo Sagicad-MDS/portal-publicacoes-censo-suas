@@ -1,3 +1,29 @@
+library("rmarkdown")
+library("tinytex")
+# Substituído o conjunto de pacotes tidyverse pelos pacotes separadamente porque não funciona o carregamento do tidyverse no R do Ministério
+#library("tidyverse")
+library("dplyr")
+library("purrr")
+library("tidyr")
+library("readr")
+library("stringr")
+library("forcats")
+library("readxl")
+library("janitor")
+library("repmis")
+library("ggrepel")
+library("renv")
+library("readODS")
+library("prismatic")
+library("scales")
+library("archive")
+
+library("reticulate")
+# py_install("seaborn") #só precisa executar uma vez
+py_require(c("seaborn"))
+seaborn <- import("seaborn")
+
+
 ler_compactado <- function(
     caminho_compactado,
     nome_arquivo,
