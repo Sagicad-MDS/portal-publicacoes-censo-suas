@@ -1,0 +1,61 @@
+lang: pt   
+
+project:
+  type: website
+  render:
+    - "index.qmd"
+  resources:
+    - "publicacao-*/_book/**"
+
+website:
+  title: "Censo SUAS"
+
+format:
+  html: 
+#    css: 
+#      - "govbr/core.min.css"
+#      - "govbr/fontawesome/css/fontawesome.min.css"
+#      - "govbr/fontawesome/css/solid.min.css"
+#    theme: "govbr/gov-br.scss"
+    mainfont: "Rawline, Raleway, sans-serif"
+    fontsize: 14px
+    fontcolor: "#333333"
+    linkcolor: "#1351B4"
+    linestretch: 1.45
+    backgroundcolor: "#ffffff"
+    link-external-icon: true
+#    link-external-newwindow: true
+    css: estilos.css
+#    include-in-header:
+#      - text: |
+#          <script src="govbr/core-init.js"></script>
+#          <script src="govbr/core.min.js"></script>
+#      - file: govbr/header.html
+#    include-after-body:
+#      - file: govbr/footer.html
+#  pdf:
+#    documentclass: scrreprt
+    include-in-header:
+      - text: |
+          <link href="https://fonts.cdnfonts.com/css/rawline" rel="stylesheet">
+          <!-- <script src="responsive-height.js"></script> -->
+
+          <!-- Metadados Ocultos para Indexação Acadêmica (Google Scholar / Zotero) -->
+          <meta name="citation_title" content="CENSO SUAS: Análise dos componentes sistêmicos da Política Nacional de Assistência Social">
+          
+          <!-- Autores declarados individualmente (um por linha) -->
+          <meta name="citation_author" content="Brasil. Ministério do Desenvolvimento e Assistência Social, Família e Combate à Fome (MDS)">
+          <meta name="citation_author" content="Brasil. Secretaria Nacional de Assistência Social (SNAS)">
+          <meta name="citation_author" content="Brasil. Secretaria Nacional de Avaliação, Gestão da Informação e Cadastro Único (SAGICAD)">
+          
+          <meta name="citation_publication_date" content="2026">
+
+          <!-- TAGS RESERVADAS PARA USO FUTURO (migração para o ISSN e inclusão do DOI Oficial da Edição)
+          <meta name="citation_issn" content="XXXX-XXXX">
+          -->
+          
+          <meta name="citation_language" content="pt">
+          <meta name="citation_publisher" content="Ministério do Desenvolvimento e Assistência Social, Família e Combate à Fome (MDS)">
+          
+          <!-- Indica onde o HTML está hospedado -->
+          <meta name="citation_abstract_html_url" content="https://www.gov.br/mds/pt-br/orgaos/SAGICAD/estudos-e-pesquisas/censo-suas">
