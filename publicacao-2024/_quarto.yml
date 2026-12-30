@@ -26,6 +26,11 @@ book:
     - rh.qmd
     - participacao.qmd
 #    - references.qmd
+  navbar:
+    background: "#f8f9fa"
+    left:
+      - text: "← Voltar ao Portal Censo SUAS"
+        href: ../../index.html
 
 # Esta linha oculta o bloco visual de "Como Citar" automático do rodapé do Quarto
 #appendix-cite-as: false 
@@ -92,7 +97,7 @@ format:
     include-in-header:
       - text: |
           <link href="https://fonts.cdnfonts.com/css/rawline" rel="stylesheet">
-          <script src="responsive-height.js"></script>
+          <!-- <script src="responsive-height.js"></script> -->
 
           <!-- Metadados Ocultos para Indexação Acadêmica (Google Scholar / Zotero) -->
           <meta name="citation_title" content="CENSO SUAS 2024: Análise dos componentes sistêmicos da Política Nacional de Assistência Social">

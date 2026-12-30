@@ -30,6 +30,11 @@ book:
     - participacao.qmd
     - references.qmd
     - creditos.qmd
+  navbar:
+    background: "#f8f9fa"
+    left:
+      - text: "← Voltar ao Portal Censo SUAS"
+        href: ../../index.html
 
 bibliography: references.bib
 
@@ -78,6 +83,4 @@ format:
     include-in-header:
       - text: |
           <link href="https://fonts.cdnfonts.com/css/rawline" rel="stylesheet">
-          <script src="responsive-height.js"></script>
-
-editor: visual
+          <!-- <script src="responsive-height.js"></script> -->

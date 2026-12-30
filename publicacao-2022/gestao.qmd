@@ -1838,7 +1838,7 @@ Sobre a distribuição destes locais de Cadastro Único, destaca-se que em 2022,
 | Postos Cadastro Único | \- | \- | \- | 2.530 | 2.695 | 2.892 |
 | **Total** | **6.062** | **5.765** | **6.206** | **8.566** | **8.946** | **9.327** |
 
-: Quantidade de Unidades de Cadastro Único
+: Quantidade de Unidades de Cadastro Único {#tbl-qtd_unidades}
 
 A respeito da estrutura física das unidades exclusivas do Cadastro Único destacadas acima, 61,0% encontram-se na sede da Secretaria de Assistência Social e 24,3% em estruturas específicas. Os demais percentuais são encontrados em outra unidade administrativa como, em um serviço integrado, OSC´s, conselho ou escola.
 
