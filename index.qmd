@@ -1,0 +1,64 @@
+---
+pagetitle: "Censo SUAS"
+page-layout: article
+toc: false
+---
+
+# Censo SUAS {.titulo-portal}
+
+A publicação anual do Censo SUAS, iniciada em 2010, tem como objetivo oferecer uma análise histórica dos principais aspectos da Política de Assistência Social. Seu propósito é contribuir para a avaliação dos resultados do SUAS ao longo do tempo, além de fornecer subsídios para o planejamento e aperfeiçoamento dessa política pública.
+
+Essa publicação consolida as informações coletadas anualmente pelo Censo SUAS, um processo que monitora a oferta de serviços, programas, benefícios e o controle social no Sistema Único de Assistência Social. O levantamento é realizado desde 2007 e está regulamentado pelo Decreto nº 7.334/2010.
+
+Os dados são obtidos por meio de mais de 50 mil questionários eletrônicos, preenchidos por órgãos gestores, unidades prestadoras de serviços (como CRAS, CREAS, Postos de Cadastro do CadÚnico e Unidades de Acolhimento), além dos Conselhos e Fundos de Assistência Social em nível municipal e estadual. Essas informações permitem traçar um panorama detalhado do SUAS no Brasil e são utilizadas na formulação de indicadores de qualidade e desempenho, como o IDCRAS, IDCREAS, IDConselho e IGDSUAS.
+
+Esse material é voltado para gestores, trabalhadores, pesquisadores e integrantes do controle social da política de assistência social.
+
+::: {.grid .grade-capas}
+
+::: {.g-col-6 .g-col-md-3}
+[![Censo SUAS 2024](publicacao-2024/_book/CapaCensoSUAS2024imagem.png){.capa-link}](publicacao-2024/_book/index.html)
+:::
+
+::: {.g-col-6 .g-col-md-3}
+[![Censo SUAS 2023](publicacao-2023/_book/CapaCensoSUAS2023imagem 1.png){.capa-link}](publicacao-2023/_book/index.html)
+:::
+
+::: {.g-col-6 .g-col-md-3}
+[![Censo SUAS 2022 (2018-2022)](publicacao-2022/_book/cover.png){.capa-link}](publicacao-2022/_book/index.html)
+:::
+
+::: {.g-col-6 .g-col-md-3}
+[![Censo SUAS 2017](publicacao-2017/capa-2017.png){.capa-link}](publicacao-2017/sumario_210.pdf){target="_top"}
+:::
+
+::: {.g-col-6 .g-col-md-3}
+[![Censo SUAS 2016](publicacao-2016/capa-2016.png){.capa-link}](publicacao-2016/sumario_209.pdf){target="_top"}
+:::
+
+::: {.g-col-6 .g-col-md-3}
+[![Censo SUAS 2015](publicacao-2015/capa-2015.png){.capa-link}](publicacao-2015/relatorio_205.pdf){target="_top"}
+:::
+
+::: {.g-col-6 .g-col-md-3}
+[![Censo SUAS 2014](publicacao-2014/capa-2014.png){.capa-link}](publicacao-2014/sumario_149.pdf){target="_top"}
+:::
+
+::: {.g-col-6 .g-col-md-3}
+[![Censo SUAS 2013](publicacao-2013/capa-2013.png){.capa-link}](publicacao-2013/sumario_137.pdf){target="_top"}
+:::
+
+::: {.g-col-6 .g-col-md-3}
+[![Censo SUAS 2012](publicacao-2012/capa-2012.png){.capa-link}](publicacao-2012/sumario_134.pdf){target="_top"}
+:::
+
+::: {.g-col-6 .g-col-md-3}
+[![Censo SUAS 2011](publicacao-2011/capa-2011.png){.capa-link}](publicacao-2011/CensoSuas_2011.pdf){target="_top"}
+:::
+
+::: {.g-col-6 .g-col-md-3}
+[![Censo SUAS 2010](publicacao-2010/capa-2010.png){.capa-link}](publicacao-2010/CensoSUAS_2010.pdf){target="_top"}
+:::
+
+:::
+
