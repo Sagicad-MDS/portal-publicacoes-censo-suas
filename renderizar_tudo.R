@@ -10,8 +10,8 @@ for (pasta in pastas_livros) {
   quarto_render(input = pasta, as_job = FALSE)
 }
 
-# 3. Renderiza o portal principal por último (copia os _book para _site)
+# 3. Renderiza o portal principal por último (copia os _book para docs)
 message("Renderizando o portal principal...")
 quarto_render(input = ".", as_job = FALSE)
 
-message("Concluído! Portal e publicações atualizados em _site.")
+message("Concluído! Portal e publicações atualizados em docs")
