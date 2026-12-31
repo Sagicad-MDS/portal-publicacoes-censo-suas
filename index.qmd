@@ -21,11 +21,11 @@ Esse material é voltado para gestores, trabalhadores, pesquisadores e integrant
 :::
 
 ::: {.g-col-6 .g-col-md-3}
-[![Censo SUAS 2023](publicacao-2023/_book/CapaCensoSUAS2023imagem 1.png){.capa-link}](publicacao-2023/_book/index.html)
+[![Censo SUAS 2023](publicacao-2023/_book/CapaCensoSUAS2023imagem 1.png){.capa-link}](https://www.gov.br/mds/pt-br/orgaos/SAGICAD/estudos-e-pesquisas/censo-suas/2023){target="_top"}
 :::
 
 ::: {.g-col-6 .g-col-md-3}
-[![Censo SUAS 2022 (2018-2022)](publicacao-2022/_book/cover.png){.capa-link}](publicacao-2022/_book/index.html)
+[![Censo SUAS 2022 (2018-2022)](publicacao-2022/_book/cover.png){.capa-link}](https://www.gov.br/mds/pt-br/orgaos/SAGICAD/estudos-e-pesquisas/censo-suas/2022){target="_top"}
 :::
 
 ::: {.g-col-6 .g-col-md-3}
