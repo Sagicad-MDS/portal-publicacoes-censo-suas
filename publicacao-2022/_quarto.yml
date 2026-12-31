@@ -29,11 +29,11 @@ book:
     - participacao.qmd
     - references.qmd
     - creditos.qmd
-  navbar:
-    background: "#f8f9fa"
-    left:
-      - text: "← Voltar ao Portal Censo SUAS"
-        href: ../../index.html
+#  navbar:
+#    background: "#f8f9fa"
+#    left:
+#      - text: "← Voltar ao Portal Censo SUAS"
+#        href: ../../index.html
 
 bibliography: references.bib
 
